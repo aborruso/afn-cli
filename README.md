@@ -10,6 +10,8 @@ Progetto non ufficiale.
 
 Copia e incolla questo prompt in un agente AI che possa eseguire comandi, senza installare prima skill o server MCP: controlla se `afn` c'è, chiede conferma prima di installarlo, fa una ricerca reale e propone come proseguire.
 
+Non serve installare nulla prima: se manca, `afn` lo installa l'agente, dopo la tua conferma. Per farlo a mano, vedi la sezione «Installazione».
+
 ```text
 Aiutami a usare afn-cli (https://github.com/aborruso/afn-cli), una CLI Python non ufficiale che cerca nel catalogo online dell'Aerofototeca Nazionale (ICCD, Ministero della Cultura), senza modificarlo: circa 165.000 fotografie aeree storiche, quasi tutte dal 1941 agli anni Settanta. Restituisce i dati delle foto e, quando c'è, una piccola anteprima. Le foto in alta risoluzione si chiedono all'ICCD.
 
