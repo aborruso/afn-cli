@@ -2,6 +2,7 @@
 
 from .catalogo import ENTI, Conteggio, Foto, Risultato, Valore, cerca, conta, valori
 from .errori import ErroreAFN, ErroreServizio, ErroreUso
+from .immagini import Fotoindice, Scaricato, fotoindici, scarica_anteprime, scarica_fotoindice
 
 __version__ = "0.1.0"
 
@@ -12,9 +13,14 @@ __all__ = [
     "ErroreServizio",
     "ErroreUso",
     "Foto",
+    "Fotoindice",
     "Risultato",
+    "Scaricato",
     "Valore",
     "cerca",
     "conta",
+    "fotoindici",
+    "scarica_anteprime",
+    "scarica_fotoindice",
     "valori",
 ]

@@ -6,14 +6,15 @@ import json
 import os
 import re
 import sys
+from dataclasses import asdict
 
 from . import __version__, testi
 from .catalogo import RAGGRUPPABILI, Foto, Risultato, cerca, conta, valori
 from .errori import ErroreAFN, ErroreUso
+from .immagini import controlla_cartella, fotoindici, scarica_anteprime, scarica_fotoindice
 
 FORMATI = ("testo", "json", "csv", "geojson")
 MAX_PREDEFINITO = 100
-FOTOINDICI = "https://iccd-geodati.cultura.gov.it/afn-webgis/?page=Fotoindici"
 MESSAGGI = (
     (r"^unrecognized arguments: ", "argomenti sconosciuti: "),
     (r"^the following arguments are required: ", "manca: "),
@@ -81,6 +82,10 @@ def _anni(testo: str):
     return int(parti[0]), int(parti[-1])
 
 
+def _elenco(testo: str) -> list[str]:
+    return [x.strip() for x in testo.split(",")]
+
+
 def _intero(testo: str) -> int:
     if not (testo.isascii() and testo.isdigit()):
         raise argparse.ArgumentTypeError(f"serve un numero intero da 0 in su, non '{testo}'")
@@ -106,6 +111,17 @@ def _parser() -> _Parser:
         anteprima.add_argument(
             "--senza-anteprima", action="store_false", dest="con_anteprima", default=None
         )
+        p.add_argument("--json", action="store_true")
+    p_anteprima = comandi.add_parser("anteprima", testo=testi.ANTEPRIMA)
+    p_anteprima.add_argument("id", type=_intero, nargs="+")
+    p_fotoindici = comandi.add_parser("fotoindici", testo=testi.FOTOINDICI)
+    scelta = p_fotoindici.add_mutually_exclusive_group()
+    scelta.add_argument("--foglio", action=_Unica)
+    scelta.add_argument("--punto", type=_numeri(2, "LON,LAT"), action=_Unica)
+    scelta.add_argument("--id", type=_elenco, action=_Unica)
+    p_fotoindici.add_argument("--scarica", action="store_true")
+    for p in (p_anteprima, p_fotoindici):
+        p.add_argument("--cartella", action=_Unica)
         p.add_argument("--json", action="store_true")
     p_cerca.add_argument("--conta", action="store_true")
     p_cerca.add_argument("--max", type=_intero, action=_Unica)
@@ -169,6 +185,10 @@ def _stampa(r: Risultato, formato: str) -> None:
         print("\n".join(_riga(f) for f in r) or "nessuna foto trovata")
 
 
+def _filtri(args) -> dict:
+    return {f: getattr(args, f) for f in FILTRI}
+
+
 def _avvisi(args, filtri: dict, totale: int, senza_data: int) -> None:
     if senza_data:
         _avviso(f"--anni ha escluso {senza_data} foto senza data che rispondono al resto")
@@ -181,13 +201,18 @@ def _avvisi(args, filtri: dict, totale: int, senza_data: int) -> None:
             return
     _avviso(
         "zero risultati non vuol dire che la foto non esista: il catalogo online è parziale. "
-        f"Vedi i fotoindici: {FOTOINDICI}"
+        "Le carte dei voli possono segnalarne altre: afn fotoindici --help"
     )
-    if args.punto and 35 <= args.punto[0] <= 48 and 6 <= args.punto[1] <= 19:
+    _avviso_coordinate(args.punto)
+
+
+def _avviso_coordinate(punto) -> None:
+    if punto and 35 <= punto[0] <= 48 and 6 <= punto[1] <= 19:
         _avviso("coordinate forse invertite: l'ordine è longitudine,latitudine")
 
 
-def _cerca(args, filtri: dict) -> None:
+def _cerca(args) -> None:
+    filtri = _filtri(args)
     if args.json and args.formato not in (None, "json"):
         raise ErroreUso("--json e --formato si escludono")
     formato = "json" if args.json else args.formato or "testo"
@@ -211,7 +236,8 @@ def _cerca(args, filtri: dict) -> None:
     _avvisi(args, filtri, r.totale, r.senza_data_escluse)
 
 
-def _valori(args, filtri: dict) -> None:
+def _valori(args) -> None:
+    filtri = _filtri(args)
     trovati = valori(args.campo, **filtri)
     if args.json:
         _json([{"valore": v.valore, "foto": v.foto} for v in trovati])
@@ -222,13 +248,61 @@ def _valori(args, filtri: dict) -> None:
     _avvisi(args, filtri, sum(v.foto for v in trovati), senza_data)
 
 
+def _esito(s) -> str:
+    return f"{s.percorso}\t{s.byte}\t{'già presente' if s.gia_presente else 'scaricato'}"
+
+
+def _anteprima(args) -> None:
+    scaricate = scarica_anteprime(args.id, args.cartella or ".")
+    if args.json:
+        _json([asdict(s) for s in scaricate])
+    else:
+        print("\n".join(f"{s.id}\t{_esito(s)}" for s in scaricate))
+
+
+def _fotoindici(args) -> None:
+    if args.cartella is not None and not args.scarica:
+        raise ErroreUso("--cartella richiede --scarica")
+    controlla_cartella(args.cartella or ".")
+    trovati = fotoindici(foglio=args.foglio, punto=args.punto, id=args.id)
+    scaricati = []
+    if args.scarica:
+        for n, f in enumerate(trovati, 1):
+            s = scarica_fotoindice(f, args.cartella or ".")
+            stato = "già presente" if s.gia_presente else "scaricato"
+            print(f"afn: {n}/{len(trovati)} {f.nome} {stato}", file=sys.stderr)
+            scaricati.append(s)
+    if args.json:
+        voci = [asdict(f) for f in trovati]
+        _json([v | asdict(s) for v, s in zip(voci, scaricati)] if args.scarica else voci)
+    elif args.scarica and trovati:
+        print("\n".join(f"{s.id}\t{_esito(s)}" for s in scaricati))
+    else:
+        righe = (f"{f.id}\t{f.serie}\t{'-'.join(f.fogli)}\t{f.titolo}\t{f.nome}" for f in trovati)
+        print("\n".join(righe) or "nessun fotoindice trovato")
+    if not trovati:
+        _avviso(
+            "nessun foglio IGM 1:100.000 in quel punto"
+            if args.punto
+            else f"nessun fotoindice per il foglio {args.foglio}: controlla il numero"
+        )
+        _avviso_coordinate(args.punto)
+
+
+COMANDI = {
+    "cerca": _cerca,
+    "valori": _valori,
+    "anteprima": _anteprima,
+    "fotoindici": _fotoindici,
+}
+
+
 def main(argomenti: list[str] | None = None) -> int:
     try:
         args = _parser().parse_args(argomenti)
         if not args.comando:
-            raise ErroreUso("manca il comando: cerca o valori. Vedi afn --help")
-        filtri = {f: getattr(args, f) for f in FILTRI}
-        {"cerca": _cerca, "valori": _valori}[args.comando](args, filtri)
+            raise ErroreUso(f"manca il comando: {', '.join(COMANDI)}. Vedi afn --help")
+        COMANDI[args.comando](args)
         sys.stdout.flush()
     except ErroreUso as e:
         print(f"afn: uso non valido: {e}", file=sys.stderr)

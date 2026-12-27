@@ -33,13 +33,28 @@ def test_cli_e_libreria_uguali(capsys):
     assert dati["foto"] == [f.dizionario() for f in r]
 
 
+def test_fotoindici_del_foglio_249():
+    da_foglio = afn.fotoindici(foglio="249")
+    assert len(da_foglio) == 32
+    assert afn.fotoindici(punto=(13.3615, 38.1157)) == da_foglio
+    assert len(afn.fotoindici(foglio="133")) == 42
+
+
+def test_foto_di_palermo_senza_anteprima(tmp_path):
+    foto = afn.cerca(comune="Palermo", massimo=1)[0]
+    with pytest.raises(afn.ErroreServizio, match=f"senza anteprima: {foto.id}"):
+        afn.scarica_anteprime(foto.id, tmp_path)
+
+
 ESEMPI = re.findall(
     r"^  (afn (?:cerca|valori) .*[^\]])$", testi.CERCA.split("ESEMPI")[1], re.MULTILINE
 )
-ESEMPI += re.findall(r"^  (afn valori .*)$", testi.VALORI.split("ESEMPI")[1], re.MULTILINE)
+for _testo in (testi.VALORI, testi.ANTEPRIMA, testi.FOTOINDICI):
+    ESEMPI += re.findall(r"^  (afn .*)$", _testo.split("ESEMPI\n")[1], re.MULTILINE)
 
 
 @pytest.mark.parametrize("esempio", ESEMPI)
-def test_esempi_dell_help(capsys, esempio):
+def test_esempi_dell_help(capsys, esempio, tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
     assert cli.main(shlex.split(esempio)[1:]) == 0
     assert capsys.readouterr().out.strip()

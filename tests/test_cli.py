@@ -3,10 +3,17 @@ import io
 import json
 
 import pytest
+from conftest import JPG
 
 from afn import cli, testi
 
-HELP = {(): testi.PRINCIPALE, ("cerca",): testi.CERCA, ("valori",): testi.VALORI}
+HELP = {
+    (): testi.PRINCIPALE,
+    ("cerca",): testi.CERCA,
+    ("valori",): testi.VALORI,
+    ("anteprima",): testi.ANTEPRIMA,
+    ("fotoindici",): testi.FOTOINDICI,
+}
 
 
 def esegui(capsys, *argomenti):
@@ -24,7 +31,7 @@ def test_help(capsys, comando, opzione):
     assert all(f"\n  {n}  " in out for n in (0, 1, 2))
 
 
-@pytest.mark.parametrize("comando", ["cerca", "valori"])
+@pytest.mark.parametrize("comando", ["cerca", "valori", "anteprima", "fotoindici"])
 def test_help_descrive_ogni_opzione(comando):
     sotto = cli._parser()._subparsers._group_actions[0].choices[comando]
     for azione in sotto._actions:
@@ -55,13 +62,23 @@ def test_help_descrive_ogni_campo():
         (["cerca", "--ente", "VB", "--conta", "--formato", "csv"], "non vale"),
         (["valori"], "manca: campo"),
         (["valori", "scala"], "valore non ammesso"),
+        (["anteprima"], "manca: id"),
+        (["anteprima", "abc"], "numero intero"),
+        (["anteprima", *map(str, range(51))], "da 1 a 50"),
+        (["anteprima", "1", "--cartella", __file__], "non è una cartella"),
+        (["fotoindici"], "uno e uno solo"),
+        (["fotoindici", "--foglio", "249", "--punto", "13,38"], "non si può usare insieme"),
+        (["fotoindici", "--foglio", "0"], "foglio non valido"),
+        (["fotoindici", "--id", "fi-a,"], "id vuoto"),
+        (["fotoindici", "--foglio", "249", "--cartella", "x"], "richiede --scarica"),
+        (["fotoindici", "--foglio", "249", "--scarica", "--cartella", __file__], "non è una"),
     ],
 )
 def test_uso_non_valido(server, capsys, argomenti, messaggio):
     codice, out, err = esegui(capsys, *argomenti)
     assert (codice, out) == (2, "")
     assert err.startswith("afn: uso non valido: ") and messaggio in err
-    assert not server.richieste
+    assert not server.richieste and not server.scaricati
 
 
 def test_errore_del_servizio(server, capsys):
@@ -121,3 +138,70 @@ def test_valori_dichiara_le_foto_senza_data(server, capsys):
     server.gruppi = [{"attributes": {"ftgm_4326_voli_ente": "RAF", "n": 3}}]
     _, _, err = esegui(capsys, "valori", "ente", "--anni", "1943")
     assert "5 foto senza data" in err
+
+
+def test_anteprima(server, capsys, tmp_path):
+    comando = ("anteprima", "1", "--cartella", str(tmp_path / "nuova"), "--json")
+    codice, out, err = esegui(capsys, *comando)
+    file = tmp_path / "nuova" / "afn_1.jpg"
+    atteso = {"id": 1, "percorso": str(file), "byte": len(JPG), "gia_presente": False}
+    assert (codice, json.loads(out), err) == (0, [atteso], "")
+    assert file.read_bytes() == JPG
+    assert json.loads(esegui(capsys, *comando)[1]) == [atteso | {"gia_presente": True}]
+    assert len(server.scaricati) == 1
+
+
+def test_anteprima_mancante_non_scarica_niente(server, capsys, tmp_path):
+    codice, out, err = esegui(capsys, "anteprima", "1", "2", "9", "--cartella", str(tmp_path))
+    assert (codice, out) == (1, "")
+    assert "id inesistenti: 9; foto senza anteprima: 2" in err
+    assert not server.scaricati and not list(tmp_path.iterdir())
+
+
+@pytest.mark.parametrize(
+    ("http", "immagine", "messaggio"),
+    [(404, JPG, "HTTP 404"), (None, b"<html>", "non è un JPG")],
+)
+def test_scarico_fallito_non_lascia_file(server, capsys, tmp_path, http, immagine, messaggio):
+    server.http, server.immagine = http, immagine
+    codice, out, err = esegui(capsys, "anteprima", "1", "--cartella", str(tmp_path))
+    assert (codice, out) == (1, "") and messaggio in err
+    assert len(server.scaricati) == 1 and not list(tmp_path.iterdir())
+
+
+@pytest.mark.parametrize(
+    ("foglio", "attesi"),
+    [
+        ("249", ["fi-a"]),
+        ("1", ["fi-b"]),
+        ("001", ["fi-b"]),
+        ("133", ["fi-c"]),
+        ("133-134", ["fi-c"]),
+    ],
+)
+def test_fotoindici_per_foglio(server, capsys, foglio, attesi):
+    codice, out, _ = esegui(capsys, "fotoindici", "--foglio", foglio, "--json")
+    assert (codice, [f["id"] for f in json.loads(out)]) == (0, attesi)
+
+
+def test_fotoindici_dal_punto_e_nessun_risultato(server, capsys):
+    server.fogli = ["133-134"]
+    assert esegui(capsys, "fotoindici", "--punto", "13,42")[1].startswith("fi-c\tVB\t133-134\t")
+    server.fogli = []
+    codice, out, err = esegui(capsys, "fotoindici", "--punto", "38,13", "--json")
+    assert (codice, json.loads(out)) == (0, []) and "invertite" in err
+    _, out, err = esegui(capsys, "fotoindici", "--foglio", "999")
+    assert out == "nessun fotoindice trovato\n" and "999" in err
+
+
+def test_fotoindici_scarica(server, capsys, tmp_path):
+    comando = ("fotoindici", "--id", "fi-a", "--scarica", "--cartella", str(tmp_path), "--json")
+    codice, out, err = esegui(capsys, *comando)
+    voce = json.loads(out)[0]
+    assert codice == 0 and "1/1" in err and "scaricato" in err
+    assert voce["percorso"] == str(tmp_path / "RAF_249_D'ORO_01.jpg")
+    assert server.scaricati[-1].endswith("/IGM%20X/RAF_249_D%27ORO_01.jpg")
+    assert all(campo in testi.FOTOINDICI for campo in voce)
+    assert "già presente" in esegui(capsys, *comando)[2]
+    codice, out, err = esegui(capsys, "fotoindici", "--id", "fi-z")
+    assert (codice, out) == (1, "") and "fi-z" in err

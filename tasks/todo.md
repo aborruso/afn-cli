@@ -1,6 +1,6 @@
 # Piano: afn-cli
 
-Stato: approvato il 27/12/2026. Fase 1 conclusa, prova di accettazione superata (vedi `LOG.md`). Prossima: fase 2.
+Stato: approvato il 27/12/2026. Fasi 1 e 2 concluse, prove di accettazione superate (vedi `LOG.md`). Prossima: fase 2b, da approvare.
 
 Obiettivo: cercare le foto dell'Aerofototeca Nazionale da riga di comando e ottenere i dati già pronti per la richiesta su eFoto.
 
@@ -46,8 +46,22 @@ Casi in cui un agente può sbagliare, da dichiarare nell'help:
 
 ## Fase 2 - Immagini
 
-- [ ] `afn anteprima` scarica le miniature con l'URL corretto → verify: JPG valido; messaggio chiaro se la foto non ce l'ha
-- [ ] `afn fotoindici` elenca e scarica per punto o foglio → verify: 32 per il foglio 249
+Scelte: `anteprima` riceve gli id delle foto, al massimo 50, non un'area (lo scarico in blocco è fuori dal piano). `fotoindici` di base elenca soltanto, perché un file pesa 3-14 MB; `--scarica` va chiesto. I file già presenti si saltano.
+
+- [x] Scarico in `servizio.py`, con gli stessi tentativi delle ricerche → verify: test senza rete su 404, risposta che non è un JPG, file già presente, nessun file parziale. Esito: fatto il 27/12, `tests/test_cli.py`
+- [x] `afn anteprima` scarica le miniature con l'URL corretto → verify: JPG valido; messaggio chiaro se la foto non ce l'ha. Esito: fatto il 27/12, due JPG di Roma scaricati; per Palermo uscita 1 con l'id senza anteprima
+- [x] `afn fotoindici` elenca e scarica per punto, foglio o id → verify: 32 per il foglio 249, anche dal punto; il foglio 133 trova la cartella 133-134; un file vero scaricato. Esito: fatto il 27/12, 32 da foglio e da punto, 42 per il 133, un JPG da 9,8 MB
+- [x] Help, funzioni di libreria equivalenti, README e `docs/api.md` → verify: test sull'help, ogni esempio eseguito. Esito: fatto il 27/12, 86 test senza rete e 21 con la rete
+
+## Fase 2b - File spaziali con DuckDB (da approvare)
+
+Misure del 27/12 con DuckDB 2.0.1: libreria 66 MB, estensione `spatial` 104 MB, scaricata da DuckDB al primo uso in 2,4 secondi. Lettura di uno Shapefile in EPSG:32632 con riproiezione: 81 foto per Palermo, come con `--comune`. Scrittura riuscita in GeoPackage, FlatGeobuf e Shapefile.
+
+- [ ] `--file FILE` al posto di `--geojson`: ogni formato letto da `st_read` più GeoParquet, con riproiezione dal sistema di riferimento del file → verify: lo stesso confine in Shapefile EPSG:32632, GeoPackage, GeoParquet e GeoJSON dà 81
+- [ ] Errore, mai una scelta implicita, se il file non dichiara il sistema di riferimento o ha più livelli (`--livello`) → verify: test per i due casi, uscita 2
+- [ ] `--uscita FILE` per GeoPackage, FlatGeobuf e GeoParquet, formato dall'estensione; non sovrascrive → verify: 81 righe rilette, coordinate in ordine longitudine, latitudine
+- [ ] DuckDB caricato solo quando serve → verify: `afn --help` e le ricerche senza file non lo importano
+- [ ] Help: file scritti, scarico dell'estensione al primo uso, connessione a extensions.duckdb.org; README → verify: test sull'help, prova con un agente nuovo
 
 ## Fase 3 - Richiesta e rifinitura
 
@@ -60,6 +74,7 @@ Casi in cui un agente può sbagliare, da dichiarare nell'help:
 ## Accettazione, alla fine di ogni fase
 
 - Fase 1: superata due volte il 27/12, con agenti e compiti diversi (`LOG.md`)
+- Fase 2: superata il 27/12 (`LOG.md`)
 - [ ] Un agente nuovo, con solo il nome del comando e un compito concreto, riesce al primo tentativo leggendo solo l'help → verify: esito e punti ambigui annotati in `LOG.md`
 - [ ] Se sbaglia, si corregge l'help o la CLI e si ripete con un altro agente nuovo
 

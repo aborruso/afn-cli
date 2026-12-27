@@ -2,7 +2,7 @@
 
 CLI e libreria Python per cercare le fotografie aeree catalogate dall'Aerofototeca Nazionale (AFN) dell'ICCD, Istituto Centrale per il Catalogo e la Documentazione del Ministero della Cultura.
 
-Interroga lo stesso servizio pubblico usato dal [WebGIS AFN](https://iccd-geodati.cultura.gov.it/afn-webgis/): circa 165.000 foto, quasi tutte dal 1941 agli anni Settanta. Restituisce i dati delle foto e, quando c'è, l'indirizzo dell'anteprima. Le foto in alta risoluzione si chiedono all'ICCD tramite [eFoto](https://efotoiccd.cultura.gov.it/).
+Interroga lo stesso servizio pubblico usato dal [WebGIS AFN](https://iccd-geodati.cultura.gov.it/afn-webgis/): circa 165.000 foto, quasi tutte dal 1941 agli anni Settanta. Restituisce i dati delle foto, scarica le anteprime, quando ci sono, ed elenca e scarica i fotoindici. Le foto in alta risoluzione si chiedono all'ICCD tramite [eFoto](https://efotoiccd.cultura.gov.it/).
 
 Progetto non ufficiale.
 
@@ -21,9 +21,12 @@ afn cerca --comune Palermo --conta
 afn cerca --punto 13.3615,38.1157 --buffer 1000 --json
 afn cerca --comune Roma --anni 1943-1945 --con-anteprima --max 0 --formato csv
 afn valori anno --comune Palermo
+afn anteprima 165995 --cartella anteprime
+afn fotoindici --foglio 249
+afn fotoindici --id fi-6c7b4a8c0db8 --scarica
 ```
 
-`afn --help`, `afn cerca --help` e `afn valori --help` descrivono opzioni, output ed errori. L'help è pensato per bastare anche a un agente AI.
+`afn --help` e l'help di ogni comando descrivono opzioni, output ed errori. L'help è pensato per bastare anche a un agente AI.
 
 ## Uso da Python
 
@@ -36,6 +39,10 @@ foto[0].anno, foto[0].negativi, foto[0].anteprima
 
 afn.conta(comune="Palermo").totale
 afn.valori("ente", comune="Palermo")
+
+afn.scarica_anteprime([165995, 165996], "anteprime")
+mappe = afn.fotoindici(foglio="249")
+afn.scarica_fotoindice(mappe[0], "fotoindici")
 ```
 
 `cerca` restituisce tutte le foto; `massimo=100` ne limita il numero e `geometria=True` aggiunge il poligono. Gli errori sono `afn.ErroreUso` e `afn.ErroreServizio`.
@@ -45,6 +52,7 @@ afn.valori("ente", comune="Palermo")
 - Il catalogo online è solo una parte dell'archivio: zero risultati non vuol dire che la foto non esista.
 - La ricerca trova le foto che toccano l'area, non solo quelle che la coprono.
 - Solo il 16% delle foto ha un'anteprima.
+- Un fotoindice è una carta con le posizioni dei fotogrammi, non una foto. Ogni file pesa di solito 3-14 MB.
 - Il servizio non indica una licenza per i dati. Le immagini hanno condizioni proprie, descritte nella [guida dell'ICCD](https://iccd-geodati.cultura.gov.it/afn-webgis/docs/GUIDA%20UTENTE2026.pdf).
 
 ## Sviluppo

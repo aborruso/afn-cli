@@ -62,6 +62,8 @@ I confini comunali vengono dal servizio ISTAT, livello `Comuni2026`:
 
 `https://geoportale.istat.it/server/rest/services/LimAmm/LimitiAmministrativi/MapServer/61/query`
 
+Questi confini sono quelli generalizzati: Palermo ha 226 vertici, contro i 2.936 del file ISTAT dettagliato. Lo stesso geoportale pubblica quelli dettagliati, ma del 2021, in `Macro_Aree/Limiti25/MapServer/24`. Foto trovate con i generalizzati 2026 e con i dettagliati 2021: Palermo 81 e 81, Roma 4.574 e 4.588, Bologna 1.277 e 1.281, Napoli 482 e 484, Matera 395 e 396.
+
 `distance` è geodetico: a 1, 3 e 10 km dà gli stessi conteggi di un cerchio geodetico inviato come poligono (differenza massima 2 su 2.130).
 
 Il WebGIS ordina i risultati per «centralità», cioè per distanza del punto dai bordi del fotogramma. La formula non è ancora ricostruita.
@@ -87,7 +89,7 @@ Solo 26.358 foto su 165.002 (16%) hanno `flat_min`. L'URL punta a `afn.benicultu
 
 `https://iccd-geodati.cultura.gov.it/afn-webgis/img/thumbs/arcv_...`
 
-Sono JPG di circa 215 pixel per lato. Provate 15, tutte disponibili.
+Sono JPG con il lato lungo di circa 215 pixel (per esempio 115x215) e pesano circa 10 KB. Provate 15, tutte disponibili. Un file inesistente risponde 404 con una pagina HTML. `ftgm_id` identifica una foto in modo univoco: 165.002 valori diversi.
 
 ## Fotoindici
 
@@ -98,6 +100,12 @@ Catalogo di 6.723 documenti:
 Da un punto si ricava il foglio con il livello `Hosted/serie100_IGM/FeatureServer/0` (campo `sheet`), poi si filtra il catalogo su `folder.sheets`. Il file si scarica aggiungendo `path` (codificato) a `https://iccd-geodati.cultura.gov.it/afn-webgis/img/fotoindici/`.
 
 Attenzione agli zeri: il catalogo usa `001`, il livello dei fotogrammi `1`. Per il foglio 249 i fotoindici sono 32.
+
+- Ogni documento ha `id` (`fi-...`), `path`, `series`, `folder` (nome, `sheets`, titolo), `file` e `anomalies`. I nomi dei file sono tutti diversi.
+- Per il foglio va usato `folder.sheets`, non `file.sheets`: in 47 documenti non coincidono, e in 23 il nome del file non riporta il foglio.
+- I fogli doppi sono 7. Il catalogo ha due voci (`["133","134"]`), il livello `serie100_IGM` una sola (`133-134`).
+- I file sono JPG. In un campione di 27 pesano da 3 a 14 MB.
+- Un fotoindice è una carta IGM con le posizioni dei fotogrammi segnate a mano: non è una foto e non ne mostra il contenuto.
 
 ## Indirizzi
 
