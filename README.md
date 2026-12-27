@@ -16,7 +16,7 @@ Non serve installare nulla prima: se manca, `afn` lo installa l'agente, dopo la 
 Aiutami a usare afn-cli (https://github.com/aborruso/afn-cli), una CLI Python non ufficiale che cerca nel catalogo online dell'Aerofototeca Nazionale (ICCD, Ministero della Cultura), senza modificarlo: circa 165.000 fotografie aeree storiche, quasi tutte dal 1941 agli anni Settanta. Restituisce i dati delle foto e, quando c'è, una piccola anteprima. Le foto in alta risoluzione si chiedono all'ICCD.
 
 Procedi così:
-1. Esegui `afn --version`. Se risponde `afn 0.3.0` o una versione successiva, la CLI è già installata: non chiedermi nulla e vai al punto 3.
+1. Esegui `afn --version`. Se risponde `afn 0.4.0` o una versione successiva, la CLI è già installata: non chiedermi nulla e vai al punto 3.
 2. Se manca o è più vecchia e l'ambiente lo permette, chiedimi conferma e installala con `uv tool install git+https://github.com/aborruso/afn-cli`, oppure aggiornala con `uv tool upgrade afn-cli`. Serve Python 3.12 o successivo. Se manca `uv`, chiedimi se installarlo seguendo https://docs.astral.sh/uv/getting-started/installation/. Non è su PyPI: il pacchetto `afn` che trovi lì è un'altra cosa. Poi ripeti `afn --version`.
 3. Leggi `afn --help`. È pensato per gli agenti, quindi usalo come guida principale e apri il `--help` di ogni comando prima di usarlo.
 4. Fai una sola ricerca di prova: `afn cerca --comune Palermo --max 3 --json`. A dicembre 2026 `totale` era 81; se il catalogo è stato aggiornato può essere diverso. Mostrami il totale e, per ogni foto, data, ente, scala, titolo del volo e se ha un'anteprima.
