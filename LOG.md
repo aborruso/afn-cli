@@ -7,3 +7,4 @@
 - Fase 1: `afn cerca` e `afn valori`, con la libreria `import afn`. Solo libreria standard al posto di typer, per avere help ed errori scritti a mano
 - Prova di accettazione con un agente nuovo e solo l'help: cinque compiti su cinque riusciti al primo tentativo. Dai suoi appunti: provincia accanto ai comuni omonimi, avviso corretto quando lo zero dipende da `--con-anteprima`, foto senza data segnalate anche da `afn valori`, ordine per data completa, sigle degli enti spiegate
 - Repo pubblico: https://github.com/aborruso/afn-cli
+- Seconda prova con un altro agente e altri compiti: cinque su cinque. Ritocchi all'help su foto senza data, buffer, eFoto e risultati vuoti

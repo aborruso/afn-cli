@@ -51,6 +51,7 @@ Casi in cui un agente può sbagliare, da dichiarare nell'help:
 
 ## Fase 3 - Richiesta e rifinitura
 
+- [ ] Filtro `--senza-data` → verify: 2.809 foto in tutto il catalogo, 1 a Bologna
 - [ ] Uscita `efoto`: ente, data, foglio, strisciata, fotogramma, negativo → verify: confronto con l'Excel esportato dalla cartella di lavoro del WebGIS
 - [ ] `--indirizzo` → verify: «Palermo» cade nel comune di Palermo
 - [ ] Ordinamento per centralità → verify: stessi valori del WebGIS (0,804 per la foto 41 del 1943)
@@ -58,6 +59,7 @@ Casi in cui un agente può sbagliare, da dichiarare nell'help:
 
 ## Accettazione, alla fine di ogni fase
 
+- Fase 1: superata due volte il 27/12, con agenti e compiti diversi (`LOG.md`)
 - [ ] Un agente nuovo, con solo il nome del comando e un compito concreto, riesce al primo tentativo leggendo solo l'help → verify: esito e punti ambigui annotati in `LOG.md`
 - [ ] Se sbaglia, si corregge l'help o la CLI e si ripete con un altro agente nuovo
 
