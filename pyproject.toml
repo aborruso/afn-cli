@@ -1,6 +1,6 @@
 [project]
 name = "afn-cli"
-version = "0.2.0"
+version = "0.3.0"
 description = "CLI e libreria Python per cercare le fotografie aeree dell'Aerofototeca Nazionale (ICCD)"
 readme = "README.md"
 authors = [{ name = "Andrea Borruso" }]
