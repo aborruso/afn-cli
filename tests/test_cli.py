@@ -108,3 +108,16 @@ def test_valori(server, capsys):
     assert esegui(capsys, "valori", "anno")[1] == "-\t3\n1943\t3\n"
     dati = json.loads(esegui(capsys, "valori", "anno", "--json")[1])
     assert dati == [{"valore": None, "foto": 3}, {"valore": 1943, "foto": 3}]
+
+
+def test_zero_per_colpa_del_filtro_anteprima(server, capsys):
+    server.totale, server.solo_senza_anteprima = 81, True
+    codice, out, err = esegui(capsys, "cerca", "--ente", "VB", "--con-anteprima", "--conta")
+    assert (codice, out) == (0, "0\n")
+    assert "le foto sono 81" in err and "parziale" not in err
+
+
+def test_valori_dichiara_le_foto_senza_data(server, capsys):
+    server.gruppi = [{"attributes": {"ftgm_4326_voli_ente": "RAF", "n": 3}}]
+    _, _, err = esegui(capsys, "valori", "ente", "--anni", "1943")
+    assert "5 foto senza data" in err

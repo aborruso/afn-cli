@@ -30,6 +30,7 @@ CAMPI = {
 }
 RAGGRUPPABILI = ("ente", "foglio", "anno", "strisciata")
 PAGINA = 2000
+ORDINE = f"{P}voli_dyea DESC,{P}voli_dmon DESC,{P}voli_dday DESC,objectid"
 
 
 @dataclass(frozen=True)
@@ -249,7 +250,7 @@ def cerca(*, massimo: int | None = None, geometria: bool = False, **filtri) -> R
             outFields=",".join(P + c for c in CAMPI.values()),
             returnGeometry=str(geometria).lower(),
             outSR=4326,
-            orderByFields=f"{P}{CAMPI['anno']} DESC,objectid",
+            orderByFields=ORDINE,
             resultOffset=len(foto),
             resultRecordCount=min(PAGINA, attese - len(foto)),
             **r.area,

@@ -13,6 +13,7 @@ from .errori import ErroreAFN, ErroreUso
 
 FORMATI = ("testo", "json", "csv", "geojson")
 MAX_PREDEFINITO = 100
+FOTOINDICI = "https://iccd-geodati.cultura.gov.it/afn-webgis/?page=Fotoindici"
 MESSAGGI = (
     (r"^unrecognized arguments: ", "argomenti sconosciuti: "),
     (r"^the following arguments are required: ", "manca: "),
@@ -168,12 +169,20 @@ def _stampa(r: Risultato, formato: str) -> None:
         print("\n".join(_riga(f) for f in r) or "nessuna foto trovata")
 
 
-def _avvisi(args, totale: int, senza_data: int) -> None:
+def _avvisi(args, filtri: dict, totale: int, senza_data: int) -> None:
     if senza_data:
         _avviso(f"--anni ha escluso {senza_data} foto senza data che rispondono al resto")
     if totale:
         return
-    _avviso("il catalogo online è parziale: la foto può esistere in archivio, vedi i fotoindici")
+    if args.con_anteprima:
+        altre = conta(**filtri | {"con_anteprima": None}).totale
+        if altre:
+            _avviso(f"nessuna ha un'anteprima, ma senza --con-anteprima le foto sono {altre}")
+            return
+    _avviso(
+        "zero risultati non vuol dire che la foto non esista: il catalogo online è parziale. "
+        f"Vedi i fotoindici: {FOTOINDICI}"
+    )
     if args.punto and 35 <= args.punto[0] <= 48 and 6 <= args.punto[1] <= 19:
         _avviso("coordinate forse invertite: l'ordine è longitudine,latitudine")
 
@@ -192,14 +201,14 @@ def _cerca(args, filtri: dict) -> None:
             _json({"totale": c.totale, "senza_data_escluse": c.senza_data_escluse})
         else:
             print(c.totale)
-        _avvisi(args, c.totale, c.senza_data_escluse)
+        _avvisi(args, filtri, c.totale, c.senza_data_escluse)
         return
     massimo = MAX_PREDEFINITO if args.max is None else args.max or None
     r = cerca(massimo=massimo, geometria=formato == "geojson", **filtri)
     _stampa(r, formato)
     if r.troncato:
         _avviso(f"restituite {len(r)} foto su {r.totale}: usa --max 0 per averle tutte")
-    _avvisi(args, r.totale, r.senza_data_escluse)
+    _avvisi(args, filtri, r.totale, r.senza_data_escluse)
 
 
 def _valori(args, filtri: dict) -> None:
@@ -209,6 +218,8 @@ def _valori(args, filtri: dict) -> None:
     else:
         righe = (f"{'-' if v.valore is None else v.valore}\t{v.foto}" for v in trovati)
         print("\n".join(righe) or "nessun valore trovato")
+    senza_data = conta(**filtri).senza_data_escluse if args.anni else 0
+    _avvisi(args, filtri, sum(v.foto for v in trovati), senza_data)
 
 
 def main(argomenti: list[str] | None = None) -> int:

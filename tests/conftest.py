@@ -34,6 +34,7 @@ class Servizio:
         self.comuni = []
         self.gruppi = []
         self.errore = None
+        self.solo_senza_anteprima = False
         self.richieste = []
 
     def __call__(self, richiesta, timeout):
@@ -42,9 +43,12 @@ class Servizio:
         if self.errore:
             corpo = {"error": {"code": 500, "message": self.errore}}
         elif "geoportale.istat.it" in richiesta.full_url:
-            corpo = {"features": self.comuni}
+            provincia = {"attributes": {"COD_PROV": 22, "SIGLA": "TN"}}
+            corpo = {"features": [provincia] if "COD_PROV IN" in p["where"] else self.comuni}
         elif "returnCountOnly" in p:
             corpo = {"count": 5 if "voli_dyea=0" in p["where"] else self.totale}
+            if self.solo_senza_anteprima and "flat_min<>" in p["where"]:
+                corpo = {"count": 0}
         elif "outStatistics" in p:
             corpo = {"features": self.gruppi}
         else:

@@ -94,12 +94,13 @@ def test_uso_non_valido_prima_della_rete(server, filtri):
 
 
 def _comune(nome, codice):
-    return {"attributes": {"COMUNE": nome, "PRO_COM_T": codice}, "geometry": {"rings": []}}
+    dati = {"COMUNE": nome, "PRO_COM_T": codice, "COD_PROV": int(codice[:3])}
+    return {"attributes": dati, "geometry": {"rings": []}}
 
 
 def test_comune_ambiguo_elenca_i_codici(server):
     server.comuni = [_comune("Samone", "022165"), _comune("Samone", "001235")]
-    with pytest.raises(afn.ErroreUso, match="001235, 022165"):
+    with pytest.raises(afn.ErroreUso, match=r"Samone \(\?\) 001235, Samone \(TN\) 022165"):
         afn.conta(comune="Samone")
 
 

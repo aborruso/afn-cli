@@ -1,6 +1,6 @@
 # Piano: afn-cli
 
-Stato: approvato il 27/12/2026. Fase 1 scritta, manca la prova di accettazione.
+Stato: approvato il 27/12/2026. Fase 1 conclusa, prova di accettazione superata (vedi `LOG.md`). Prossima: fase 2.
 
 Obiettivo: cercare le foto dell'Aerofototeca Nazionale da riga di comando e ottenere i dati già pronti per la richiesta su eFoto.
 

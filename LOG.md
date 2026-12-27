@@ -5,3 +5,5 @@
 - Creato il progetto: note sull'API del WebGIS AFN (`docs/api.md`) e piano in attesa di approvazione (`tasks/todo.md`)
 - Aggiunti due requisiti: help sufficiente a un agente AI (`docs/requisiti-cli-agenti.md`, testo già usato per alice-pdf) e doppia forma CLI più libreria Python
 - Fase 1: `afn cerca` e `afn valori`, con la libreria `import afn`. Solo libreria standard al posto di typer, per avere help ed errori scritti a mano
+- Prova di accettazione con un agente nuovo e solo l'help: cinque compiti su cinque riusciti al primo tentativo. Dai suoi appunti: provincia accanto ai comuni omonimi, avviso corretto quando lo zero dipende da `--con-anteprima`, foto senza data segnalate anche da `afn valori`, ordine per data completa, sigle degli enti spiegate
+- Repo pubblico: https://github.com/aborruso/afn-cli

@@ -6,7 +6,7 @@ from itertools import pairwise
 from pathlib import Path
 
 from .errori import ErroreServizio, ErroreUso
-from .servizio import COMUNI, interroga
+from .servizio import COMUNI, PROVINCE, interroga
 
 SR = {"wkid": 4326}
 
@@ -109,6 +109,22 @@ def da_geojson(origine) -> dict:
     }
 
 
+def _con_provincia(comuni: list[dict]) -> str:
+    codici = {f["attributes"]["COD_PROV"] for f in comuni}
+    province = interroga(
+        PROVINCE,
+        where=f"COD_PROV IN ({','.join(map(str, sorted(codici)))})",
+        outFields="COD_PROV,SIGLA",
+        returnGeometry="false",
+    )["features"]
+    sigle = {f["attributes"]["COD_PROV"]: f["attributes"]["SIGLA"] for f in province}
+    voci = (
+        f"{a['COMUNE']} ({sigle.get(a['COD_PROV'], '?')}) {a['PRO_COM_T']}"
+        for a in (f["attributes"] for f in comuni)
+    )
+    return ", ".join(sorted(voci))
+
+
 def da_comune(comune: str) -> dict:
     """Confini ISTAT 2026. Nome senza distinzione fra maiuscole e minuscole, o codice ISTAT."""
     testo = comune.strip()
@@ -119,11 +135,12 @@ def da_comune(comune: str) -> dict:
         dove = f"PRO_COM_T='{testo.zfill(6)}'"
     else:
         dove = f"UPPER(COMUNE)='{sicuro}'"
-    campi = {"outFields": "COMUNE,PRO_COM_T", "outSR": 4326}
+    campi = {"outFields": "COMUNE,PRO_COM_T,COD_PROV", "outSR": 4326}
     trovati = interroga(COMUNI, where=dove, **campi)["features"]
     if len(trovati) > 1:
-        codici = ", ".join(sorted(f["attributes"]["PRO_COM_T"] for f in trovati))
-        raise ErroreUso(f"più comuni si chiamano {testo}: usa il codice ISTAT, uno fra {codici}")
+        raise ErroreUso(
+            f"più comuni si chiamano {testo}: usa il codice ISTAT. {_con_provincia(trovati)}"
+        )
     if not trovati:
         simili = []
         if not testo.isdigit():
@@ -133,9 +150,7 @@ def da_comune(comune: str) -> dict:
                 returnGeometry="false",
                 **campi,
             )["features"]
-        nomi = ", ".join(
-            f"{f['attributes']['COMUNE']} ({f['attributes']['PRO_COM_T']})" for f in simili[:10]
-        )
+        nomi = _con_provincia(simili[:10]) if simili else ""
         raise ErroreServizio(
             f"comune non trovato nei confini ISTAT 2026: {testo}"
             + (f". Nomi simili: {nomi}" if nomi else "")

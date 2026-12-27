@@ -12,6 +12,9 @@ FOTOGRAMMI = (
     "https://iccd-geodati.cultura.gov.it/server/rest/services/Hosted/ftgm_4326/FeatureServer/0"
 )
 COMUNI = "https://geoportale.istat.it/server/rest/services/LimAmm/LimitiAmministrativi/MapServer/61"
+PROVINCE = (
+    "https://geoportale.istat.it/server/rest/services/LimAmm/LimitiAmministrativi/MapServer/60"
+)
 TENTATIVI = 3
 TIMEOUT = 60
 
