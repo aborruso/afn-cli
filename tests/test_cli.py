@@ -78,6 +78,10 @@ def test_help_descrive_ogni_campo():
         (["cerca", "--data", "1943..1944..1945"], "A..B"),
         (["cerca", "--data", "1943", "--anni", "1943"], "si escludono"),
         (["cerca", "--volo", "%"], "non ammesso"),
+        (["cerca", "--senza-data", "--anni", "1943"], "si escludono"),
+        (["cerca", "--ente", "VB", "--ordine", "centralita"], "richiede un punto"),
+        (["cerca", "--punto", "13,38", "--buffer", "9", "--ordine", "centralita"], "senza buffer"),
+        (["cerca", "--punto", "13,38", "--ordine", "data", "--conta"], "si escludono"),
         (["cerca", "--scala", "1:35000"], "numero o un intervallo"),
         (["cerca", "--scala", "0"], "maggiori di 0"),
         (["cerca", "--quota", "3000-1000"], "in ordine"),
@@ -270,3 +274,9 @@ def test_efoto_per_id(server, capsys):
     assert (
         esegui(capsys, "cerca", "--ente", "VB", "--formato", "efoto")[1] == "nessuna foto trovata\n"
     )
+
+
+def test_dichiara_le_foto_senza_misura(server, capsys):
+    codice, out, err = esegui(capsys, "cerca", "--quota", "1-4999", "--conta", "--json")
+    assert (codice, json.loads(out)["senza_misura_escluse"]) == (0, 1)
+    assert "escluse 1 foto di cui il catalogo non ha scala, quota o focale" in err

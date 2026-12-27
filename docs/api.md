@@ -70,7 +70,7 @@ Poligoni sovrapposti nello stesso oggetto danno risultati sbagliati: due riquadr
 
 `distance` è geodetico: a 1, 3 e 10 km dà gli stessi conteggi di un cerchio geodetico inviato come poligono (differenza massima 2 su 2.130).
 
-Il WebGIS ordina i risultati per «centralità», cioè per distanza del punto dai bordi del fotogramma. La formula non è ancora ricostruita.
+Per un punto il WebGIS ordina i risultati per «centralità»: distanza del punto dal bordo più vicino, divisa per il raggio del cerchio più grande inscritto nel fotogramma, in UTM. È alta da 0,6, media da 0,3. `afn` la calcola in Web Mercator: su 23 foto lo scarto massimo è 0,002. Per una linea, un'area o un punto con buffer il WebGIS usa invece la quota di area o di lunghezza coperta dalla foto, che `afn` non calcola.
 
 ## Ricerca per attributi
 

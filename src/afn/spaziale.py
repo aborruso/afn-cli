@@ -126,7 +126,7 @@ def salva(foto, file) -> str:
     if any(f.geometria is None for f in foto):
         raise ErroreUso("servono le geometrie: cerca con geometria=True")
     tipi = {"id": "BIGINT", "anno": "INTEGER", "scala": "INTEGER", "quota_m": "INTEGER"}
-    tipi["focale_mm"] = "DOUBLE"
+    tipi |= {"focale_mm": "DOUBLE", "centralita": "DOUBLE"}
     campi = list(foto[0].dizionario())
     schema = ", ".join(f"{n}: '{tipi.get(n, 'VARCHAR')}'" for n in [*campi, "geometria"])
     driver = USCITE[percorso.suffix.lower()]

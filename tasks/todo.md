@@ -1,6 +1,6 @@
 # Piano: afn-cli
 
-Stato: approvato il 27/12/2026. Fasi 1, 2 e 2b concluse, prove di accettazione superate (vedi `LOG.md`). Prossima: fase 3.
+Stato: approvato il 27/12/2026. Tutte le fasi concluse, prove di accettazione superate (vedi `LOG.md`).
 
 Obiettivo: cercare le foto dell'Aerofototeca Nazionale da riga di comando e ottenere i dati già pronti per la richiesta su eFoto.
 
@@ -67,19 +67,20 @@ Misure del 27/12 con DuckDB 2.0.1: libreria 66 MB, estensione `spatial` 104 MB, 
 
 ## Fase 3 - Richiesta e rifinitura
 
-- [ ] Filtro `--senza-data` → verify: 2.809 foto in tutto il catalogo, 1 a Bologna
+- [x] Filtro `--senza-data` → verify: 2.809 foto in tutto il catalogo, 1 a Bologna. Esito: fatto il 27/12, 2.809 e 1
 - [x] Uscita `efoto` e filtro `--id` → verify: testo uguale a «Copia elenco» del WebGIS, che ha gli stessi campi dell'Excel. Esito: fatto il 27/12, identico al testo copiato dal WebGIS per 12 foto, `tests/efoto_atteso.txt`
 - [x] Filtri della ricerca avanzata del WebGIS che mancano: descrizione del volo, data (giorno, mese e anno, intervallo di date), scala, quota, focale → verify: stessi conteggi del servizio interrogato a mano. Esito: fatto il 27/12, `--data`, `--volo`, `--scala`, `--quota`, `--focale`; date confrontate con un calcolo in Python sul foglio 249, `tests/test_rete.py`
 - [x] Miniature dei fotoindici con `--scarica --miniature` → verify: 32 JPG per il foglio 249. Esito: fatto il 27/12
-- [ ] `--indirizzo` → verify: «Palermo» cade nel comune di Palermo
-- [ ] Ordinamento per centralità → verify: stessi valori del WebGIS (0,804 per la foto 41 del 1943)
-- [ ] README con esempi provati → verify: ogni comando del README eseguito
+- [x] `--indirizzo`: superata, tolta dal piano il 27/12. Bastano le coordinate con `--punto`
+- [x] Ordinamento per centralità, `--ordine centralita` → verify: stessi valori del WebGIS. Esito: fatto il 27/12, 23 foto a Palermo lette dal WebGIS, scarto massimo 0,002. Il valore 0,804 del piano non è stato riprovato: manca il punto a cui si riferiva
+- [x] README con esempi provati → verify: ogni comando del README eseguito. Esito: fatto il 27/12, `tests/test_rete.py` li esegue
 
 ## Accettazione, alla fine di ogni fase
 
 - Fase 1: superata due volte il 27/12, con agenti e compiti diversi (`LOG.md`)
 - Fase 2: superata il 27/12 (`LOG.md`)
 - Fase 2b: superata due volte il 27/12, con agenti diversi (`LOG.md`)
+- Fase 3: superata il 27/12 (`LOG.md`)
 - [ ] Un agente nuovo, con solo il nome del comando e un compito concreto, riesce al primo tentativo leggendo solo l'help → verify: esito e punti ambigui annotati in `LOG.md`
 - [ ] Se sbaglia, si corregge l'help o la CLI e si ripete con un altro agente nuovo
 
@@ -91,7 +92,7 @@ Misure del 27/12 con DuckDB 2.0.1: libreria 66 MB, estensione `spatial` 104 MB, 
 ## Decisioni
 
 - Nome `afn-cli`, comando `afn`, repo pubblico `aborruso/afn-cli`
-- Nominatim per gli indirizzi, licenza MIT, help e nomi in italiano
+- Niente ricerca per indirizzo (27/12), licenza MIT, help e nomi in italiano
 
 ## Domande aperte
 

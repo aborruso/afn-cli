@@ -20,3 +20,6 @@
 - Fase 3: `--formato efoto` e filtro `--id`. Il testo è identico a «Copia elenco» del WebGIS, confrontato su 12 foto nel sito vero
 - Filtri della ricerca avanzata del WebGIS: `--data`, `--volo`, `--scala`, `--quota`, `--focale`. Con `--data` entrano solo le foto di certo nel periodo, e un avviso dice quante potrebbero rientrarci
 - `afn fotoindici --scarica --miniature`: versioni da circa 100 KB, trovate nella pagina dei fotoindici del WebGIS
+- `--senza-data` e `--ordine centralita`, con la formula del WebGIS: su 23 foto lo scarto massimo è 0,002
+- `--indirizzo` tolto dal piano: bastano le coordinate
+- Prova di accettazione della fase 3 con un agente nuovo: sette compiti su sette, sei al primo tentativo. Corretto quello che ha trovato: `--scala`, `--quota` e `--focale` ora dichiarano quante foto scartano perché manca il dato

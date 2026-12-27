@@ -4,6 +4,7 @@ from pathlib import Path
 import pytest
 
 import afn
+from afn.centralita import centralita
 
 
 def test_foto_normalizzata(server):
@@ -127,3 +128,17 @@ def test_efoto_uguale_al_webgis():
     righe = json.loads((qui / "efoto_righe.json").read_text())
     atteso = (qui / "efoto_atteso.txt").read_text()
     assert afn.testo_efoto(afn.catalogo._foto(r, None) for r in righe) == atteso
+
+
+def test_centralita_su_un_quadrato():
+    # All'equatore un quadrato piccolo resta un quadrato
+    quadrato = {"coordinates": [[[0, 0], [0, 0.1], [0.1, 0.1], [0.1, 0], [0, 0]]]}
+    valori = [centralita((x, 0.05), quadrato) for x in (0.05, 0.025, 0, 0.2)]
+    assert valori == pytest.approx([1, 0.5, 0, 0], abs=0.003)
+
+
+def test_ordine_per_centralita(server):
+    server.totale = 3
+    r = afn.cerca(punto=(0.3, 0.6), ordine="centralita", massimo=2)
+    assert (len(r), r.totale) == (2, 3) and 0 < r[0].centralita <= 1
+    assert r[0].geometria is None

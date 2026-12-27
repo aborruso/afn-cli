@@ -9,7 +9,7 @@ import sys
 from dataclasses import asdict
 
 from . import __version__, testi
-from .catalogo import RAGGRUPPABILI, Foto, Risultato, cerca, conta, valori
+from .catalogo import ORDINI, RAGGRUPPABILI, Conteggio, Foto, Risultato, cerca, conta, valori
 from .efoto import testo_efoto
 from .errori import ErroreAFN, ErroreUso
 from .immagini import controlla_cartella, fotoindici, scarica_anteprime, scarica_fotoindice
@@ -36,6 +36,7 @@ FILTRI = (
     "ente",
     "anni",
     "data",
+    "senza_data",
     "volo",
     "scala",
     "quota",
@@ -133,6 +134,7 @@ def _parser() -> _Parser:
         p.add_argument("--id", type=_numeri_interi, action=_Unica)
         p.add_argument("--anni", type=_anni, action=_Unica)
         p.add_argument("--data", type=_data, action=_Unica)
+        p.add_argument("--senza-data", action="store_true")
         p.add_argument("--volo", action=_Unica)
         for nome in ("scala", "quota", "focale"):
             p.add_argument(f"--{nome}", type=_numero_o_intervallo, action=_Unica)
@@ -168,6 +170,7 @@ def _parser() -> _Parser:
     p_cerca.add_argument("--conta", action="store_true")
     p_cerca.add_argument("--max", type=_intero, action=_Unica)
     p_cerca.add_argument("--uscita", action=_Unica)
+    p_cerca.add_argument("--ordine", choices=ORDINI, action=_Unica)
     p_cerca.add_argument("--formato", choices=FORMATI, action=_Unica)
     return principale
 
@@ -191,7 +194,8 @@ def _riga(foto: Foto) -> str:
         foto.scala,
         "sì" if foto.anteprima else "no",
     )
-    return "\t".join(str(c) if c else "-" for c in campi)
+    riga = "\t".join(str(c) if c else "-" for c in campi)
+    return riga if foto.centralita is None else f"{riga}\t{foto.centralita}"
 
 
 def _stampa(r: Risultato, formato: str) -> None:
@@ -201,6 +205,7 @@ def _stampa(r: Risultato, formato: str) -> None:
                 "totale": r.totale,
                 "restituite": len(r),
                 "senza_data_escluse": r.senza_data_escluse,
+                "senza_misura_escluse": r.senza_misura_escluse,
                 "foto": [f.dizionario() for f in r],
             }
         )
@@ -234,7 +239,8 @@ def _filtri(args) -> dict:
     return {f: getattr(args, f) for f in FILTRI}
 
 
-def _avvisi(args, filtri: dict, totale: int, senza_data: int) -> None:
+def _avvisi(args, filtri: dict, c: Conteggio) -> None:
+    totale, senza_data = c.totale, c.senza_data_escluse
     if args.id and totale < len(args.id):
         _avviso(f"{len(args.id) - totale} id su {len(args.id)} inesistenti o esclusi dal resto")
         return
@@ -246,6 +252,11 @@ def _avvisi(args, filtri: dict, totale: int, senza_data: int) -> None:
                 f"--data ha escluso {senza_data} foto con data assente o incompleta, che "
                 "potrebbero essere di quel periodo"
             )
+    if c.senza_misura_escluse:
+        _avviso(
+            f"escluse {c.senza_misura_escluse} foto di cui il catalogo non ha scala, quota o "
+            "focale: potrebbero rispondere anche loro"
+        )
     if totale:
         return
     if args.con_anteprima:
@@ -277,31 +288,41 @@ def _cerca(args) -> None:
     if args.conta:
         if args.max is not None:
             raise ErroreUso("--conta e --max si escludono")
+        if args.ordine:
+            raise ErroreUso("--conta e --ordine si escludono")
         if formato not in ("testo", "json"):
             raise ErroreUso(f"--conta non vale con --formato {formato}")
         c = conta(**filtri)
         if formato == "json":
-            _json({"totale": c.totale, "senza_data_escluse": c.senza_data_escluse})
+            _json(asdict(c))
         else:
             print(c.totale)
-        _avvisi(args, filtri, c.totale, c.senza_data_escluse)
+        _avvisi(args, filtri, c)
         return
     predefinito = None if args.uscita else MAX_PREDEFINITO
     massimo = predefinito if args.max is None else args.max or None
     con_geometria = formato == "geojson" or args.uscita is not None
-    r = cerca(massimo=massimo, geometria=con_geometria, **filtri)
+    ordine = args.ordine or "data"
+    r = cerca(massimo=massimo, geometria=con_geometria, ordine=ordine, **filtri)
     if args.uscita is not None:
         percorso = salva(r, args.uscita) if len(r) else None
         if formato == "json":
-            conteggi = {"totale": r.totale, "restituite": len(r)}
-            _json({"percorso": percorso, **conteggi, "senza_data_escluse": r.senza_data_escluse})
+            _json(
+                {
+                    "percorso": percorso,
+                    "totale": r.totale,
+                    "restituite": len(r),
+                    "senza_data_escluse": r.senza_data_escluse,
+                    "senza_misura_escluse": r.senza_misura_escluse,
+                }
+            )
         else:
             print(f"{percorso}\t{len(r)}" if percorso else "nessuna foto trovata")
     else:
         _stampa(r, formato)
     if r.troncato:
         _avviso(f"restituite {len(r)} foto su {r.totale}: usa --max 0 per averle tutte")
-    _avvisi(args, filtri, r.totale, r.senza_data_escluse)
+    _avvisi(args, filtri, r)
 
 
 def _valori(args) -> None:
@@ -312,8 +333,11 @@ def _valori(args) -> None:
     else:
         righe = (f"{'-' if v.valore is None else v.valore}\t{v.foto}" for v in trovati)
         print("\n".join(righe) or "nessun valore trovato")
-    senza_data = conta(**filtri).senza_data_escluse if args.anni or args.data else 0
-    _avvisi(args, filtri, sum(v.foto for v in trovati), senza_data)
+    if any((args.anni, args.data, args.scala, args.quota, args.focale)):
+        c = conta(**filtri)
+    else:
+        c = Conteggio(sum(v.foto for v in trovati), 0, 0)
+    _avvisi(args, filtri, c)
 
 
 def _esito(s) -> str:

@@ -22,9 +22,11 @@ afn cerca --punto 13.3615,38.1157 --buffer 1000 --json
 afn cerca --comune Roma --anni 1943-1945 --con-anteprima --max 0 --formato csv
 afn valori anno --comune Palermo
 afn cerca --comune Roma --data 1943-08 --scala 10000-30000
+afn cerca --punto 13.3615,38.1157 --ordine centralita --max 5
+afn cerca --comune Bologna --senza-data --json
 afn cerca --id 156937,123884 --formato efoto
-afn cerca --file area.gpkg --anni 1943-1945 --conta
 afn cerca --comune Palermo --uscita palermo.gpkg
+afn cerca --file palermo.gpkg --anni 1943-1945 --conta
 afn anteprima 165995 --cartella anteprime
 afn fotoindici --foglio 249
 afn fotoindici --foglio 249 --scarica --miniature --cartella miniature

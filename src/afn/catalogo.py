@@ -3,9 +3,10 @@
 import json
 import re
 from calendar import monthrange
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass, field, replace
 
 from . import aree
+from .centralita import centralita
 from .errori import ErroreServizio, ErroreUso
 from .servizio import FOTOGRAMMI, interroga
 
@@ -33,6 +34,7 @@ CAMPI = {
 RAGGRUPPABILI = ("ente", "foglio", "anno", "strisciata", "volo", "scala", "quota_m", "focale_mm")
 PAGINA = 2000
 MAX_ID = 500
+ORDINI = ("data", "centralita")
 ORDINE = f"{P}voli_dyea DESC,{P}voli_dmon DESC,{P}voli_dday DESC,objectid"
 
 
@@ -56,6 +58,7 @@ class Foto:
     volo: str | None
     supporti: str | None
     anteprima: str | None
+    centralita: float | None = None
     geometria: dict | None = field(default=None, repr=False)
 
     def dizionario(self) -> dict:
@@ -67,10 +70,15 @@ class Foto:
 
 @dataclass(frozen=True)
 class Conteggio:
-    """Foto che rispondono e foto scartate da anni o data perché la data manca o è incompleta."""
+    """Foto che rispondono alla ricerca, e foto scartate solo perché manca un dato.
+
+    senza_data_escluse: da anni o data, perché la data manca o è incompleta.
+    senza_misura_escluse: da scala, quota o focale, perché il catalogo non ha quel numero.
+    """
 
     totale: int
     senza_data_escluse: int
+    senza_misura_escluse: int
 
 
 @dataclass(frozen=True)
@@ -180,18 +188,19 @@ def _periodo(data) -> tuple[str, str]:
     return f"({anno}>0 AND ({' OR '.join(certe)}))", f"({' OR '.join(forse)})"
 
 
-def _fra(nome: str, valore) -> str:
+def _fra(nome: str, campo: str, valore) -> str:
     """Un numero o una coppia. Zero nel catalogo vuol dire dato mancante."""
     dal, al = valore if isinstance(valore, tuple) else (valore, valore)
     if not 0 < dal <= al:
         raise ErroreUso(f"{nome} non valida: servono uno o due numeri maggiori di 0, in ordine")
-    return f"{P}{CAMPI[nome]} BETWEEN {dal} AND {al}"
+    return f"{P}{CAMPI[campo]} BETWEEN {dal} AND {al}"
 
 
 @dataclass(frozen=True)
 class _Ricerca:
     where: str
     where_senza_data: str | None
+    where_senza_misura: str | None
     area: dict
 
 
@@ -208,6 +217,7 @@ def _ricerca(
     ente=None,
     anni=None,
     data=None,
+    senza_data=False,
     volo=None,
     scala=None,
     quota=None,
@@ -263,24 +273,39 @@ def _ricerca(
         if not testo or any(c in testo for c in "%_"):
             raise ErroreUso(f"testo non ammesso in volo: '{volo}'")
         dove.append(f"UPPER({P}{CAMPI['volo']}) LIKE '%{testo}%'")
-    for nome, valore in (("scala", scala), ("quota_m", quota), ("focale_mm", focale)):
+    misure = []
+    for nome, campo, valore in (
+        ("scala", "scala", scala),
+        ("quota", "quota_m", quota),
+        ("focale", "focale_mm", focale),
+    ):
         if valore is not None:
-            dove.append(_fra(nome, valore))
+            misure.append((_fra(nome, campo, valore), f"{P}{CAMPI[campo]}=0"))
 
-    senza_data = None
+    if (anni is not None) + (data is not None) + bool(senza_data) > 1:
+        raise ErroreUso("anni, data e senza_data si escludono")
+    if senza_data:
+        dove.append(f"{P}{CAMPI['anno']}=0")
+    con_misura = [fra for fra, _ in misure]
+    where_escluse = None
     if data is not None:
-        if anni is not None:
-            raise ErroreUso("anni e data si escludono")
         certe, forse = _periodo(data)
-        senza_data = " AND ".join([*dove, forse])
+        where_escluse = " AND ".join([*dove, *con_misura, forse])
         dove.append(certe)
     if anni is not None:
         dal, al = (anni, anni) if isinstance(anni, int) else anni
         if not 1800 <= dal <= al <= 2100:
             raise ErroreUso("anni non validi: servono uno o due anni in ordine, fra 1800 e 2100")
         colonna = P + CAMPI["anno"]
-        senza_data = " AND ".join([*dove, f"{colonna}=0"])
+        where_escluse = " AND ".join([*dove, *con_misura, f"{colonna}=0"])
         dove.append(f"{colonna} BETWEEN {dal} AND {al}")
+    where_senza_misura = None
+    if misure:
+        # Manca almeno un dato, e quelli che ci sono rispettano i filtri
+        compatibili = [f"({fra} OR {manca})" for fra, manca in misure]
+        manca = " OR ".join(manca for _, manca in misure)
+        where_senza_misura = " AND ".join([*dove, *compatibili, f"({manca})"])
+        dove += con_misura
 
     if filtro_obbligatorio and not dove and not date:
         raise ErroreUso("serve almeno un'area o un filtro: il catalogo ha oltre 165000 foto")
@@ -295,7 +320,7 @@ def _ricerca(
         }
         if buffer is not None:
             area |= {"distance": buffer, "units": "esriSRUnit_Meter"}
-    return _Ricerca(" AND ".join(dove) or "1=1", senza_data, area)
+    return _Ricerca(" AND ".join(dove) or "1=1", where_escluse, where_senza_misura, area)
 
 
 def _conta(where: str, area: dict) -> int:
@@ -303,8 +328,11 @@ def _conta(where: str, area: dict) -> int:
 
 
 def _conteggio(r: _Ricerca) -> Conteggio:
-    escluse = _conta(r.where_senza_data, r.area) if r.where_senza_data else 0
-    return Conteggio(_conta(r.where, r.area), escluse)
+    return Conteggio(
+        _conta(r.where, r.area),
+        _conta(r.where_senza_data, r.area) if r.where_senza_data else 0,
+        _conta(r.where_senza_misura, r.area) if r.where_senza_misura else 0,
+    )
 
 
 def conta(**filtri) -> Conteggio:
@@ -312,20 +340,36 @@ def conta(**filtri) -> Conteggio:
     return _conteggio(_ricerca(**filtri))
 
 
-def cerca(*, massimo: int | None = None, geometria: bool = False, **filtri) -> Risultato:
+def cerca(
+    *, massimo: int | None = None, geometria: bool = False, ordine: str = "data", **filtri
+) -> Risultato:
     """Cerca le foto che toccano un'area e rispondono ai filtri.
 
     Area, al massimo una: punto=(lon, lat), riquadro=(ovest, sud, est, nord),
     file=percorso di un file spaziale (con livello, se ne ha più di uno), geojson=dict in
     WGS 84, comune=nome o codice ISTAT. buffer è in metri.
     Filtri: id (uno o più, al massimo 500), ente, anni (anno o coppia), data
-    ("1943", "1943-08", "1943-08-27" o una coppia), volo (testo contenuto nel titolo),
+    ("1943", "1943-08", "1943-08-27" o una coppia), senza_data (True: solo quelle senza anno), volo (testo contenuto nel titolo),
     scala, quota e focale (numero o coppia), foglio, strisciata, fotogramma, negativo,
     con_anteprima (True solo con, False solo senza). Senza massimo restituisce tutte le foto, dalla più recente;
-    quelle senza data sono in fondo.
+    quelle senza data sono in fondo. Con ordine="centralita", che richiede punto senza buffer,
+    vengono prima le foto in cui il punto è più lontano dai bordi, e il campo centralita è
+    compilato.
     """
     if massimo is not None and massimo < 1:
         raise ErroreUso("massimo deve essere almeno 1")
+    if ordine not in ORDINI:
+        raise ErroreUso(f"ordine non ammesso: {ordine}. Ammessi: {', '.join(ORDINI)}")
+    if ordine == "centralita":
+        punto = filtri.get("punto")
+        if punto is None or filtri.get("buffer") is not None:
+            raise ErroreUso("l'ordine per centralità richiede un punto, senza buffer")
+        tutte = cerca(geometria=True, **filtri)
+        foto = [replace(f, centralita=centralita(punto, f.geometria)) for f in tutte]
+        foto = sorted(foto, key=lambda f: -f.centralita)[:massimo]
+        if not geometria:
+            foto = [replace(f, geometria=None) for f in foto]
+        return replace(tutte, foto=foto)
     r = _ricerca(**filtri)
     c = _conteggio(r)
     attese = c.totale if massimo is None else min(massimo, c.totale)
@@ -345,7 +389,7 @@ def cerca(*, massimo: int | None = None, geometria: bool = False, **filtri) -> R
         if not pagina:
             raise ErroreServizio(f"risposta incompleta: {len(foto)} foto su {attese}")
         foto += [_foto(f["attributes"], f.get("geometry")) for f in pagina]
-    return Risultato(c.totale, c.senza_data_escluse, foto)
+    return Risultato(c.totale, c.senza_data_escluse, c.senza_misura_escluse, foto)
 
 
 def valori(campo: str, **filtri) -> list[Valore]:
