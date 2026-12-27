@@ -1,6 +1,8 @@
 """Ricerca nel catalogo dei fotogrammi."""
 
 import json
+import re
+from calendar import monthrange
 from dataclasses import asdict, dataclass, field
 
 from . import aree
@@ -28,7 +30,7 @@ CAMPI = {
     "supporti": "flat_supt_list",
     "anteprima": "flat_min",
 }
-RAGGRUPPABILI = ("ente", "foglio", "anno", "strisciata")
+RAGGRUPPABILI = ("ente", "foglio", "anno", "strisciata", "volo", "scala", "quota_m", "focale_mm")
 PAGINA = 2000
 MAX_ID = 500
 ORDINE = f"{P}voli_dyea DESC,{P}voli_dmon DESC,{P}voli_dday DESC,objectid"
@@ -65,7 +67,7 @@ class Foto:
 
 @dataclass(frozen=True)
 class Conteggio:
-    """Foto che rispondono alla ricerca e foto senza data scartate dal filtro anni."""
+    """Foto che rispondono e foto scartate da anni o data perché la data manca o è incompleta."""
 
     totale: int
     senza_data_escluse: int
@@ -93,7 +95,7 @@ class Risultato(Conteggio):
 
 @dataclass(frozen=True)
 class Valore:
-    valore: str | int | None
+    valore: str | int | float | None
     foto: int
 
 
@@ -136,6 +138,56 @@ def _contiene(campo: str, valore: str, separatore: str) -> str:
     return "(" + " OR ".join([esatto, *(f"{colonna} LIKE '{f}'" for f in forme)]) + ")"
 
 
+def _estremi(testo: str) -> tuple[int, int]:
+    """Il primo e l'ultimo giorno di AAAA, AAAA-MM o AAAA-MM-GG, come interi AAAAMMGG."""
+    errore = ErroreUso(f"data non valida: '{testo}'. Serve AAAA, AAAA-MM o AAAA-MM-GG")
+    if not re.fullmatch(r"[0-9]{4}(-[0-9]{2}){0,2}", testo):
+        raise errore
+    anno, mese, giorno = (*map(int, testo.split("-")), 0, 0)[:3]
+    parti = testo.count("-")
+    if not 1800 <= anno <= 2100 or (parti and not 1 <= mese <= 12):
+        raise errore
+    if parti == 2 and not 1 <= giorno <= monthrange(anno, mese)[1]:
+        raise errore
+    dal = anno * 10000 + (mese or 1) * 100 + (giorno or 1)
+    # L'ultimo giorno del mese diventa 31: così un mese intero si confronta con numeri fissi
+    if not giorno or giorno == monthrange(anno, mese)[1]:
+        giorno = 31
+    return dal, anno * 10000 + (mese or 12) * 100 + giorno
+
+
+def _periodo(data) -> tuple[str, str]:
+    """Condizioni per le foto di certo nel periodo e per quelle che potrebbero esserlo."""
+    da, a = (data, data) if not isinstance(data, tuple) else data
+    dal, al = _estremi(str(da))[0], _estremi(str(a))[1]
+    if dal > al:
+        raise ErroreUso("periodo non valido: la prima data deve precedere la seconda")
+    anno, mese, giorno = f"{P}voli_dyea", f"{P}voli_dmon", f"{P}voli_dday"
+    g = f"{anno}*10000"
+    m = f"{g}+{mese}*100"
+    completa = f"{mese}>0 AND {giorno}>0"
+    solo_mese = f"{mese}>0 AND {giorno}=0"
+    certe = (
+        f"({completa} AND {m}+{giorno} BETWEEN {dal} AND {al})",
+        f"({solo_mese} AND {m}+1>={dal} AND {m}+31<={al})",
+        f"({mese}=0 AND {g}+101>={dal} AND {g}+1231<={al})",
+    )
+    forse = (
+        f"{anno}=0",
+        f"({solo_mese} AND {m}+31>={dal} AND {m}+1<={al} AND ({m}+1<{dal} OR {m}+31>{al}))",
+        f"({mese}=0 AND {g}+1231>={dal} AND {g}+101<={al} AND ({g}+101<{dal} OR {g}+1231>{al}))",
+    )
+    return f"({anno}>0 AND ({' OR '.join(certe)}))", f"({' OR '.join(forse)})"
+
+
+def _fra(nome: str, valore) -> str:
+    """Un numero o una coppia. Zero nel catalogo vuol dire dato mancante."""
+    dal, al = valore if isinstance(valore, tuple) else (valore, valore)
+    if not 0 < dal <= al:
+        raise ErroreUso(f"{nome} non valida: servono uno o due numeri maggiori di 0, in ordine")
+    return f"{P}{CAMPI[nome]} BETWEEN {dal} AND {al}"
+
+
 @dataclass(frozen=True)
 class _Ricerca:
     where: str
@@ -155,6 +207,11 @@ def _ricerca(
     id=None,
     ente=None,
     anni=None,
+    data=None,
+    volo=None,
+    scala=None,
+    quota=None,
+    focale=None,
     foglio=None,
     strisciata=None,
     fotogramma=None,
@@ -201,7 +258,22 @@ def _ricerca(
     if con_anteprima is not None:
         dove.append(f"{P}{CAMPI['anteprima']}{'<>' if con_anteprima else '='}''")
 
+    if volo is not None:
+        testo = str(volo).strip().upper().replace("'", "''")
+        if not testo or any(c in testo for c in "%_"):
+            raise ErroreUso(f"testo non ammesso in volo: '{volo}'")
+        dove.append(f"UPPER({P}{CAMPI['volo']}) LIKE '%{testo}%'")
+    for nome, valore in (("scala", scala), ("quota_m", quota), ("focale_mm", focale)):
+        if valore is not None:
+            dove.append(_fra(nome, valore))
+
     senza_data = None
+    if data is not None:
+        if anni is not None:
+            raise ErroreUso("anni e data si escludono")
+        certe, forse = _periodo(data)
+        senza_data = " AND ".join([*dove, forse])
+        dove.append(certe)
     if anni is not None:
         dal, al = (anni, anni) if isinstance(anni, int) else anni
         if not 1800 <= dal <= al <= 2100:
@@ -246,7 +318,9 @@ def cerca(*, massimo: int | None = None, geometria: bool = False, **filtri) -> R
     Area, al massimo una: punto=(lon, lat), riquadro=(ovest, sud, est, nord),
     file=percorso di un file spaziale (con livello, se ne ha più di uno), geojson=dict in
     WGS 84, comune=nome o codice ISTAT. buffer è in metri.
-    Filtri: id (uno o più, al massimo 500), ente, anni (anno o coppia), foglio, strisciata, fotogramma, negativo,
+    Filtri: id (uno o più, al massimo 500), ente, anni (anno o coppia), data
+    ("1943", "1943-08", "1943-08-27" o una coppia), volo (testo contenuto nel titolo),
+    scala, quota e focale (numero o coppia), foglio, strisciata, fotogramma, negativo,
     con_anteprima (True solo con, False solo senza). Senza massimo restituisce tutte le foto, dalla più recente;
     quelle senza data sono in fondo.
     """

@@ -29,6 +29,19 @@ FILTRI (si sommano fra loro e con l'area)
                          più, per esempio "Volo 1559 VB (per IGM)"
   --anni A | A-B         un anno o un intervallo, estremi compresi: 1943 oppure 1943-1945.
                          Esclude sempre le foto senza data
+  --data D | D..D        un giorno, un mese o un anno, oppure un periodo, estremi compresi:
+                         1943-08-27, 1943-08, 1943-08-01..1943-09-15. Trova le foto che sono
+                         di certo nel periodo: 1943-08-?? risponde a 1943-08 ma non a
+                         1943-08-27. Un avviso dice quante, con data assente o incompleta,
+                         potrebbero rientrarci. Non si usa insieme a --anni
+  --volo TESTO           testo contenuto nel titolo del volo, maiuscole indifferenti: "Volo
+                         1559", IGM
+  --scala N | A-B        denominatore della scala: 35000 oppure 10000-20000. Un numero più
+                         piccolo vuol dire più dettaglio. Manca nel 5% delle foto
+  --quota N | A-B        quota di volo in metri: 1000-3000. Manca nell'81% delle foto
+  --focale N | A-B       lunghezza focale in millimetri, anche con decimali: 152, 200-201.
+                         200 non trova 200.15. Manca nel 14% delle foto
+                         Questi tre filtri escludono le foto a cui manca il dato
   --foglio N             foglio IGM 1:100.000, senza badare agli zeri iniziali: 249, 14A.
                          133 trova anche il foglio doppio 133-134
   --strisciata N         numero o sigla esatta: 20, 21B, F-IS. Da sola non identifica un
@@ -136,7 +149,7 @@ USO
 
 COMANDI
   cerca        foto che rispondono a un'area e a dei filtri
-  valori       valori presenti in un campo (ente, foglio, anno, strisciata) e quante foto hanno
+  valori       valori presenti in un campo (ente, foglio, anno, scala...) e quante foto hanno
   anteprima    scarica le anteprime, JPG piccoli, delle foto indicate per id
   fotoindici   elenca le mappe dei voli di una zona e, con --scarica, le scarica
   Opzioni, formato dell'output ed esempi sono nell'help di ogni comando.
@@ -208,7 +221,8 @@ OUTPUT
             totale               foto che rispondono alla ricerca
             restituite           foto presenti in "foto"
             senza_data_escluse   con --anni, foto senza data scartate che rispondono al resto
-                                 della ricerca: potrebbero essere di quegli anni. Se no 0
+                                 della ricerca; con --data, anche quelle con data incompleta.
+                                 Potrebbero essere di quel periodo. Se no 0
   --conta   il numero da solo; con --json {{"totale", "senza_data_escluse"}}. Non vale con
             csv, geojson e --max
 
@@ -247,6 +261,8 @@ ESEMPI
   afn cerca --foglio 249 --ente VB --strisciata 20 --formato geojson
   afn cerca --comune Roma --con-anteprima --max 5 --json
   afn cerca --negativo 186984
+  afn cerca --comune Roma --data 1943-08-01..1943-09-15 --scala 10000-30000 --conta
+  afn cerca --volo "Volo 1559" --conta
   afn cerca --id 156937,123884 --formato efoto
   afn cerca --comune Palermo --uscita palermo.gpkg
   afn cerca --file palermo.gpkg --conta
@@ -264,7 +280,8 @@ USO
   filtro (afn valori anno --ente RAF ...) oppure elabora il JSON di "afn cerca --max 0".
 
 ARGOMENTI
-  CAMPO                  obbligatorio, uno fra: ente, foglio, anno, strisciata
+  CAMPO                  obbligatorio, uno fra: ente, foglio, anno, strisciata, volo, scala,
+                         quota_m, focale_mm. Con volo di solito serve un filtro
 
 {_AREA_E_FILTRI}
 RISULTATO
@@ -274,17 +291,18 @@ RISULTATO
 OUTPUT
   testo    una riga per valore: valore, tabulazione, numero di foto. "-" se manca il dato.
            "nessun valore trovato" se non ce ne sono
-  --json   [{{"valore", "foto"}}]. "valore" è un intero per anno, un testo per gli altri campi,
-           null se manca il dato. [] se non ce ne sono
+  --json   [{{"valore", "foto"}}]. "valore" è un numero per anno, scala, quota_m e focale_mm, un
+           testo per gli altri campi, null se manca il dato. [] se non ce ne sono
   Ordine: crescente; foglio e strisciata sono testi, quindi "10" viene prima di "2". Le foto
   senza dato sono in testa. Nessun taglio: se i valori sono troppi, errore.
-  Con --anni, un avviso su stderr dice quante foto senza data sono state escluse.
+  Con --anni e --data, un avviso su stderr dice quante foto senza data sono state escluse.
 
 {_ESECUZIONE}
 ESEMPI
   afn valori ente
   afn valori anno --comune Palermo --json
   afn valori strisciata --foglio 249 --ente VB
+  afn valori volo --comune Palermo
 
 {_ERRORI_VALORI}"""
 

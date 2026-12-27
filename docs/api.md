@@ -109,6 +109,8 @@ Attenzione agli zeri: il catalogo usa `001`, il livello dei fotogrammi `1`. Per 
 - Per il foglio va usato `folder.sheets`, non `file.sheets`: in 47 documenti non coincidono, e in 23 il nome del file non riporta il foglio.
 - I fogli doppi sono 7. Il catalogo ha due voci (`["133","134"]`), il livello `serie100_IGM` una sola (`133-134`).
 - I file sono JPG. In un campione di 27 pesano da 3 a 14 MB.
+- La [pagina dei fotoindici](https://iccd-geodati.cultura.gov.it/afn-webgis/?page=Fotoindici) legge solo questo catalogo. Il campo `series` lì si chiama «Fotogrammi rappresentati».
+- La stessa pagina usa delle miniature: stesso `path`, ma sotto `https://iccd-geodati.cultura.gov.it/afn-webgis/img/fotoindici-miniature/`. Per `EIRA_249_PALERMO_01.jpg` è un JPG 480x444 da 119 KB, contro 10,7 MB dell'originale.
 - Un fotoindice è una carta IGM con le posizioni dei fotogrammi segnate a mano: non è una foto e non ne mostra il contenuto.
 
 ## Indirizzi
@@ -135,7 +137,9 @@ Il WebGIS usa il geocodificatore mondiale di Esri (`findAddressCandidates`, `cou
 
 ## Ricerca avanzata del WebGIS
 
-Filtra per ente, foglio, strisciata, fotogramma, descrizione del volo, data (giorno preciso, mese e anno, solo anno, intervallo di date), scala media, quota di volo e lunghezza focale, anche solo nell'area visibile in mappa. «Importazione» usa un'area da file.
+Filtra per ente, foglio, strisciata, fotogramma, descrizione del volo, data (giorno preciso, mese e anno, solo anno, intervallo di date), scala media, quota di volo e lunghezza focale, anche solo nell'area visibile in mappa. «Importazione» usa un'area da file. Con un intervallo di date considera solo le date complete; un'opzione aggiunge quelle incomplete compatibili. `afn` include anche le incomplete che ricadono per intero nel periodo, per esempio `1943-08-??` in agosto 1943.
+
+Il dato manca in 8.790 foto per la scala, 133.701 per la quota e 23.715 per la focale.
 
 ## Condizioni d'uso
 

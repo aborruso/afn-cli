@@ -35,6 +35,11 @@ FILTRI = (
     "id",
     "ente",
     "anni",
+    "data",
+    "volo",
+    "scala",
+    "quota",
+    "focale",
     "foglio",
     "strisciata",
     "fotogramma",
@@ -86,6 +91,20 @@ def _anni(testo: str):
     return int(parti[0]), int(parti[-1])
 
 
+def _data(testo: str):
+    parti = testo.split("..")
+    if len(parti) > 2:
+        raise argparse.ArgumentTypeError(f"serve una data o un periodo A..B, non '{testo}'")
+    return (parti[0], parti[-1])
+
+
+def _numero_o_intervallo(testo: str):
+    parti = testo.split("-")
+    if len(parti) > 2 or not all(re.fullmatch(r"[0-9]+(\.[0-9]+)?", p) for p in parti):
+        raise argparse.ArgumentTypeError(f"serve un numero o un intervallo A-B, non '{testo}'")
+    return tuple(float(p) if "." in p else int(p) for p in (parti[0], parti[-1]))
+
+
 def _elenco(testo: str) -> list[str]:
     return [x.strip() for x in testo.split(",")]
 
@@ -113,6 +132,10 @@ def _parser() -> _Parser:
         p.add_argument("--buffer", type=_intero, action=_Unica)
         p.add_argument("--id", type=_numeri_interi, action=_Unica)
         p.add_argument("--anni", type=_anni, action=_Unica)
+        p.add_argument("--data", type=_data, action=_Unica)
+        p.add_argument("--volo", action=_Unica)
+        for nome in ("scala", "quota", "focale"):
+            p.add_argument(f"--{nome}", type=_numero_o_intervallo, action=_Unica)
         for nome in (
             "comune",
             "file",
@@ -215,7 +238,13 @@ def _avvisi(args, filtri: dict, totale: int, senza_data: int) -> None:
         _avviso(f"{len(args.id) - totale} id su {len(args.id)} inesistenti o esclusi dal resto")
         return
     if senza_data:
-        _avviso(f"--anni ha escluso {senza_data} foto senza data che rispondono al resto")
+        if args.anni:
+            _avviso(f"--anni ha escluso {senza_data} foto senza data che rispondono al resto")
+        else:
+            _avviso(
+                f"--data ha escluso {senza_data} foto con data assente o incompleta, che "
+                "potrebbero essere di quel periodo"
+            )
     if totale:
         return
     if args.con_anteprima:
@@ -282,7 +311,7 @@ def _valori(args) -> None:
     else:
         righe = (f"{'-' if v.valore is None else v.valore}\t{v.foto}" for v in trovati)
         print("\n".join(righe) or "nessun valore trovato")
-    senza_data = conta(**filtri).senza_data_escluse if args.anni else 0
+    senza_data = conta(**filtri).senza_data_escluse if args.anni or args.data else 0
     _avvisi(args, filtri, sum(v.foto for v in trovati), senza_data)
 
 

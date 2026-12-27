@@ -69,7 +69,7 @@ Misure del 27/12 con DuckDB 2.0.1: libreria 66 MB, estensione `spatial` 104 MB, 
 
 - [ ] Filtro `--senza-data` → verify: 2.809 foto in tutto il catalogo, 1 a Bologna
 - [x] Uscita `efoto` e filtro `--id` → verify: testo uguale a «Copia elenco» del WebGIS, che ha gli stessi campi dell'Excel. Esito: fatto il 27/12, identico al testo copiato dal WebGIS per 12 foto, `tests/efoto_atteso.txt`
-- [ ] Filtri della ricerca avanzata del WebGIS che mancano: descrizione del volo, data (giorno, mese e anno, intervallo di date), scala, quota, focale → verify: stessi conteggi del servizio interrogato a mano
+- [x] Filtri della ricerca avanzata del WebGIS che mancano: descrizione del volo, data (giorno, mese e anno, intervallo di date), scala, quota, focale → verify: stessi conteggi del servizio interrogato a mano. Esito: fatto il 27/12, `--data`, `--volo`, `--scala`, `--quota`, `--focale`; date confrontate con un calcolo in Python sul foglio 249, `tests/test_rete.py`
 - [ ] `--indirizzo` → verify: «Palermo» cade nel comune di Palermo
 - [ ] Ordinamento per centralità → verify: stessi valori del WebGIS (0,804 per la foto 41 del 1943)
 - [ ] README con esempi provati → verify: ogni comando del README eseguito

@@ -18,3 +18,4 @@
 - Ultima prova di accettazione, con un altro agente: sette compiti su sette. Corretto quello che ha trovato: i nomi simili ora tollerano accenti mancanti e refusi (`Forli` proponeva solo Forlimpopoli)
 - Versione 0.2.0
 - Fase 3: `--formato efoto` e filtro `--id`. Il testo è identico a «Copia elenco» del WebGIS, confrontato su 12 foto nel sito vero
+- Filtri della ricerca avanzata del WebGIS: `--data`, `--volo`, `--scala`, `--quota`, `--focale`. Con `--data` entrano solo le foto di certo nel periodo, e un avviso dice quante potrebbero rientrarci
