@@ -16,3 +16,4 @@
 - Le richieste partono una alla volta su tutta la macchina, come in osservaprezzi e opensdmx, per non mettere in difficoltà il servizio
 - Prova di accettazione dei file spaziali con un agente nuovo: sette compiti su sette al primo tentativo. Dai suoi appunti: `--uscita` salva tutte le foto se non c'è `--max`
 - Ultima prova di accettazione, con un altro agente: sette compiti su sette. Corretto quello che ha trovato: i nomi simili ora tollerano accenti mancanti e refusi (`Forli` proponeva solo Forlimpopoli)
+- Versione 0.2.0
