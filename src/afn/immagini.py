@@ -13,6 +13,7 @@ from .errori import ErroreAFN, ErroreServizio, ErroreUso
 from .servizio import FOTOGRAMMI, interroga, scarica
 
 FOTOINDICI = "https://iccd-geodati.cultura.gov.it/afn-webgis/img/fotoindici/"
+MINIATURE = "https://iccd-geodati.cultura.gov.it/afn-webgis/img/fotoindici-miniature/"
 FOGLI = (
     "https://iccd-geodati.cultura.gov.it/server/rest/services/Hosted/serie100_IGM/FeatureServer/0"
 )
@@ -29,6 +30,7 @@ class Fotoindice:
     titolo: str
     nome: str
     url: str
+    miniatura: str
 
 
 @dataclass(frozen=True)
@@ -110,6 +112,7 @@ def _fotoindice(d: dict) -> Fotoindice:
         titolo=d["folder"]["title"],
         nome=d["path"].rsplit("/", 1)[-1],
         url=FOTOINDICI + urllib.parse.quote(d["path"]),
+        miniatura=MINIATURE + urllib.parse.quote(d["path"]),
     )
 
 
@@ -151,6 +154,12 @@ def fotoindici(*, foglio=None, punto=None, id=None) -> list[Fotoindice]:
     return [f for f in tutti if cercati <= set(f.fogli)]
 
 
-def scarica_fotoindice(fotoindice: Fotoindice, cartella=".") -> Scaricato:
-    """Scarica un fotoindice con il nome del catalogo. Se il file c'è già non lo tocca."""
-    return _salva(fotoindice.id, fotoindice.url, controlla_cartella(cartella) / fotoindice.nome)
+def scarica_fotoindice(fotoindice: Fotoindice, cartella=".", *, miniatura=False) -> Scaricato:
+    """Scarica un fotoindice con il nome del catalogo. Se il file c'è già non lo tocca.
+
+    Con miniatura=True scarica la versione piccola, in un file che finisce con _miniatura.jpg.
+    """
+    nome, url = Path(fotoindice.nome), fotoindice.url
+    if miniatura:
+        nome, url = nome.with_stem(f"{nome.stem}_miniatura"), fotoindice.miniatura
+    return _salva(fotoindice.id, url, controlla_cartella(cartella) / nome)

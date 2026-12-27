@@ -92,6 +92,7 @@ def test_help_descrive_ogni_campo():
         (["fotoindici", "--foglio", "0"], "foglio non valido"),
         (["fotoindici", "--id", "fi-a,"], "id vuoto"),
         (["fotoindici", "--foglio", "249", "--cartella", "x"], "richiede --scarica"),
+        (["fotoindici", "--foglio", "249", "--miniature"], "richiede --scarica"),
         (["fotoindici", "--foglio", "249", "--scarica", "--cartella", __file__], "non è una"),
     ],
 )
@@ -224,6 +225,9 @@ def test_fotoindici_scarica(server, capsys, tmp_path):
     assert server.scaricati[-1].endswith("/IGM%20X/RAF_249_D%27ORO_01.jpg")
     assert all(campo in testi.FOTOINDICI for campo in voce)
     assert "già presente" in esegui(capsys, *comando)[2]
+    voce = json.loads(esegui(capsys, *comando, "--miniature")[1])[0]
+    assert voce["percorso"].endswith("/RAF_249_D'ORO_01_miniatura.jpg")
+    assert "/fotoindici-miniature/IGM%20X/" in server.scaricati[-1]
     codice, out, err = esegui(capsys, "fotoindici", "--id", "fi-z")
     assert (codice, out) == (1, "") and "fi-z" in err
 

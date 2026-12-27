@@ -144,7 +144,7 @@ USO
   afn valori CAMPO [area] [filtri] [--json]
   afn anteprima ID [ID ...] [--cartella DIR] [--json]
   afn fotoindici (--foglio N | --punto LON,LAT | --id ID[,ID...])
-                 [--scarica [--cartella DIR]] [--json]
+                 [--scarica [--miniature] [--cartella DIR]] [--json]
   afn [COMANDO] --help | afn --version
 
 COMANDI
@@ -355,11 +355,13 @@ trova, perché il catalogo online è una parte dell'archivio. afn non ne legge i
 
 PER INIZIARE
   1. Elenca:          afn fotoindici --foglio 249
-  2. Scarica quelli che servono, con l'id dell'elenco e solo se la persona lo chiede.
+  2. Per capire quali servono guarda le miniature, piccole:
+     afn fotoindici --foglio 249 --scarica --miniature --cartella miniature
+  3. Scarica gli originali che servono, con l'id dell'elenco e solo se la persona lo chiede.
 
 USO
   afn fotoindici (--foglio N | --punto LON,LAT | --id ID[,ID...])
-                 [--scarica [--cartella DIR]] [--json]
+                 [--scarica [--miniature] [--cartella DIR]] [--json]
 
 QUALI (uno e uno solo, obbligatorio)
   --foglio N             foglio IGM 1:100.000, senza badare agli zeri iniziali: 249, 14A.
@@ -377,10 +379,13 @@ QUALI (uno e uno solo, obbligatorio)
 SCARICO
   --scarica              scarica TUTTI i fotoindici trovati. Senza, elenca soltanto.
                          Un file pesa di solito 3-14 MB: i 32 del foglio 249 sono circa 200 MB
+  --miniature            con --scarica, scarica le miniature invece degli originali: circa 100
+                         KB e 480 pixel l'una. Si vede la zona segnata, non si leggono i numeri
 {_SCARICO}                         Richiede --scarica
   --json                 JSON invece del testo
   -h, --help             questo help
   I file tengono il nome del catalogo, per esempio 13X18_249_PALERMO_01.jpg.
+  Le miniature finiscono con _miniatura.jpg: 13X18_249_PALERMO_01_miniatura.jpg.
 {_FILE}
 OUTPUT
   Ordine: quello del catalogo, per foglio e nome. Nessun taglio.
@@ -394,7 +399,8 @@ OUTPUT
              fogli          lista di fogli IGM, senza zeri iniziali. Due per i fogli doppi
              titolo         nome del foglio
              nome           nome del file
-             url            indirizzo del JPG
+             url            indirizzo del JPG originale
+             miniatura      indirizzo della miniatura
            Con --scarica anche:
              percorso       percorso assoluto del file salvato
              byte           dimensione
@@ -411,6 +417,7 @@ ESECUZIONE
 ESEMPI
   afn fotoindici --foglio 249
   afn fotoindici --punto 13.3615,38.1157 --json
+  afn fotoindici --id fi-6c7b4a8c0db8 --scarica --miniature --cartella miniature
   afn fotoindici --id fi-6c7b4a8c0db8 --scarica --cartella fotoindici
 
 {_errori("id inesistente, cartella non scrivibile")}"""

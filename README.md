@@ -27,6 +27,7 @@ afn cerca --file area.gpkg --anni 1943-1945 --conta
 afn cerca --comune Palermo --uscita palermo.gpkg
 afn anteprima 165995 --cartella anteprime
 afn fotoindici --foglio 249
+afn fotoindici --foglio 249 --scarica --miniature --cartella miniature
 afn fotoindici --id fi-6c7b4a8c0db8 --scarica
 ```
 

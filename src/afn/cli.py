@@ -161,6 +161,7 @@ def _parser() -> _Parser:
     scelta.add_argument("--punto", type=_numeri(2, "LON,LAT"), action=_Unica)
     scelta.add_argument("--id", type=_elenco, action=_Unica)
     p_fotoindici.add_argument("--scarica", action="store_true")
+    p_fotoindici.add_argument("--miniature", action="store_true")
     for p in (p_anteprima, p_fotoindici):
         p.add_argument("--cartella", action=_Unica)
         p.add_argument("--json", action="store_true")
@@ -330,12 +331,14 @@ def _anteprima(args) -> None:
 def _fotoindici(args) -> None:
     if args.cartella is not None and not args.scarica:
         raise ErroreUso("--cartella richiede --scarica")
+    if args.miniature and not args.scarica:
+        raise ErroreUso("--miniature richiede --scarica")
     controlla_cartella(args.cartella or ".")
     trovati = fotoindici(foglio=args.foglio, punto=args.punto, id=args.id)
     scaricati = []
     if args.scarica:
         for n, f in enumerate(trovati, 1):
-            s = scarica_fotoindice(f, args.cartella or ".")
+            s = scarica_fotoindice(f, args.cartella or ".", miniatura=args.miniature)
             stato = "già presente" if s.gia_presente else "scaricato"
             print(f"afn: {n}/{len(trovati)} {f.nome} {stato}", file=sys.stderr)
             scaricati.append(s)
