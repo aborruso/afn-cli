@@ -183,6 +183,8 @@ def test_combinazioni_vietate(capsys, codice, comando):
         for valore in r.get("valori", [VALORI.get(r["opzione"])]):
             assert codice(comando, *valido, (r["opzione"], valore)) == 2, r
     for i in v["incompatibili"]:
+        if "estensioni" in i:
+            continue  # test_livello_secondo_l_estensione
         punto = ["--punto"] if i["con"] == "--buffer" else []
         for valore in i["valori"]:
             assert codice(comando, *punto, (i["opzione"], valore), i["con"]) == 2, i
@@ -239,3 +241,16 @@ def test_ente_senza_badare_alle_maiuscole(codice):
     assert codice("cerca", ("--anni", "1943"), "--conta") == "rete"
     assert codice("valori", ("--ente", "raf")) == "rete"
     assert codice("valori", ("--ente", "boh")) == 2
+
+
+@pytest.mark.parametrize("comando", ["cerca", "valori"])
+def test_livello_secondo_l_estensione(capsys, codice, tmp_path, comando):
+    incompatibili = descrizione(capsys, comando)["vincoli"]["incompatibili"]
+    [vincolo] = [i for i in incompatibili if "estensioni" in i]
+    assert vincolo["estensioni"] == [".geojson", ".json", ".parquet"]
+    for estensione in vincolo["estensioni"]:
+        file = tmp_path / f"area{estensione}"
+        file.write_text('{"type":"Point","coordinates":[13.36,38.11]}')
+        argomenti = [comando, *BASE[comando], "--file", str(file), "--livello", "x"]
+        assert cli.main(argomenti) == 2
+        assert "livello non vale per i file" in capsys.readouterr().err

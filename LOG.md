@@ -29,3 +29,4 @@
 - Fase 4: help in JSON con `afn --help --json` e `afn COMANDO --help --json` (`src/afn/descrizione.py`), per HELP-002 di agent-ready-data-tools. Nomi e scelte dal parser, descrizioni ed esempi dall'help testuale; vincoli, campi ed effetti dichiarati a parte e verificati dai test
 - Prova di accettazione della fase 4 con due agenti nuovi: cinque compiti su cinque al primo tentativo, tutti e due. Dai loro appunti: errore «troppi valori», `--ente` in minuscolo, `--max` con `--uscita`, file già esistenti e testo senza risultati ora dichiarati nel JSON
 - Versione 0.4.0
+- Help in JSON: dichiarato fra i vincoli che `--livello` non vale con i file GeoJSON e GeoParquet. Prima era solo nella descrizione
