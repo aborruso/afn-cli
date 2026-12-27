@@ -1,7 +1,10 @@
 import csv
 import io
 import json
+import subprocess
+import sys
 
+import duckdb
 import pytest
 from conftest import JPG
 
@@ -60,6 +63,12 @@ def test_help_descrive_ogni_campo():
         (["cerca", "--ente", "VB", "--json", "--formato", "csv"], "si escludono"),
         (["cerca", "--ente", "VB", "--conta", "--max", "3"], "si escludono"),
         (["cerca", "--ente", "VB", "--conta", "--formato", "csv"], "non vale"),
+        (["cerca", "--file", "manca.gpkg"], "file non trovato"),
+        (["cerca", "--file", __file__, "--comune", "Roma"], "una sola area"),
+        (["cerca", "--livello", "x", "--ente", "VB"], "richiede un file"),
+        (["cerca", "--ente", "VB", "--uscita", "x.shp"], "estensione non ammessa"),
+        (["cerca", "--ente", "VB", "--uscita", "x.gpkg", "--conta"], "non si può usare"),
+        (["cerca", "--ente", "VB", "--uscita", "x.gpkg", "--formato", "csv"], "non si può usare"),
         (["valori"], "manca: campo"),
         (["valori", "scala"], "valore non ammesso"),
         (["anteprima"], "manca: id"),
@@ -205,3 +214,32 @@ def test_fotoindici_scarica(server, capsys, tmp_path):
     assert "già presente" in esegui(capsys, *comando)[2]
     codice, out, err = esegui(capsys, "fotoindici", "--id", "fi-z")
     assert (codice, out) == (1, "") and "fi-z" in err
+
+
+def test_uscita_non_sovrascrive_e_non_scrive_file_vuoti(server, capsys, tmp_path):
+    file = tmp_path / "foto.gpkg"
+    server.totale = 0
+    codice, out, _ = esegui(capsys, "cerca", "--ente", "VB", "--uscita", str(file), "--json")
+    assert (codice, json.loads(out)["percorso"]) == (0, None) and not file.exists()
+    file.write_text("mio")
+    server.richieste.clear()
+    codice, out, err = esegui(capsys, "cerca", "--ente", "VB", "--uscita", str(file))
+    assert (codice, out) == (2, "") and "esiste già" in err
+    assert file.read_text() == "mio" and not server.richieste
+
+
+def test_estensione_spatial_non_scaricabile(server, capsys, tmp_path, monkeypatch):
+    class Finta:
+        def execute(self, _):
+            raise duckdb.IOException("Failed to download extension")
+
+    monkeypatch.setattr(duckdb, "connect", Finta)
+    file = tmp_path / "area.gpkg"
+    file.touch()
+    codice, out, err = esegui(capsys, "cerca", "--file", str(file))
+    assert (codice, out) == (1, "") and "extensions.duckdb.org" in err
+
+
+def test_duckdb_si_carica_solo_quando_serve():
+    codice = "import sys, afn.cli; sys.exit('duckdb' in sys.modules)"
+    assert subprocess.run([sys.executable, "-c", codice], check=False).returncode == 0

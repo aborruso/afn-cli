@@ -104,8 +104,9 @@ class Servizio:
 
 
 @pytest.fixture
-def server(monkeypatch, request):
+def server(monkeypatch, tmp_path_factory):
     finto = Servizio()
     monkeypatch.setattr(servizio.urllib.request, "urlopen", finto)
     monkeypatch.setattr(servizio.time, "sleep", lambda _: None)
+    monkeypatch.setenv("XDG_CACHE_HOME", str(tmp_path_factory.mktemp("cache")))
     return finto

@@ -7,7 +7,10 @@ authors = [{ name = "Andrea Borruso" }]
 license = "MIT"
 license-files = ["LICENSE"]
 requires-python = ">=3.12"
-dependencies = []
+dependencies = [
+    "duckdb>=2.0.1",
+    "portalocker>=4.5.0",
+]
 
 [project.scripts]
 afn = "afn.cli:main"

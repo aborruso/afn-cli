@@ -8,6 +8,7 @@ import urllib.parse
 import urllib.request
 
 from .errori import ErroreServizio
+from .turno import turno
 
 FOTOGRAMMI = (
     "https://iccd-geodati.cultura.gov.it/server/rest/services/Hosted/ftgm_4326/FeatureServer/0"
@@ -25,7 +26,7 @@ def _chiama(url: str, corpo: bytes | None, leggi):
     for tentativo in range(1, TENTATIVI + 1):
         richiesta = urllib.request.Request(url, corpo, {"User-Agent": "afn-cli"})
         try:
-            with urllib.request.urlopen(richiesta, timeout=TIMEOUT) as risposta:
+            with turno(), urllib.request.urlopen(richiesta, timeout=TIMEOUT) as risposta:
                 return leggi(risposta)
         except urllib.error.HTTPError as e:
             if e.code < 500 or tentativo == TENTATIVI:

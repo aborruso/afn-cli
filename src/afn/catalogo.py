@@ -146,6 +146,8 @@ def _ricerca(
     *,
     punto=None,
     riquadro=None,
+    file=None,
+    livello=None,
     geojson=None,
     comune=None,
     buffer=None,
@@ -161,12 +163,15 @@ def _ricerca(
     scelte = {
         "punto": (punto, aree.da_punto),
         "riquadro": (riquadro, aree.da_riquadro),
+        "file": (file, lambda f: aree.da_file(f, livello)),
         "geojson": (geojson, aree.da_geojson),
         "comune": (comune, aree.da_comune),
     }
     date = [(v, f) for v, f in scelte.values() if v is not None]
     if len(date) > 1:
-        raise ErroreUso("una sola area per volta: punto, riquadro, geojson o comune")
+        raise ErroreUso("una sola area per volta: punto, riquadro, file, geojson o comune")
+    if livello is not None and file is None:
+        raise ErroreUso("livello richiede un file")
     if buffer is not None:
         if not date:
             raise ErroreUso("buffer richiede un'area")
@@ -232,7 +237,8 @@ def cerca(*, massimo: int | None = None, geometria: bool = False, **filtri) -> R
     """Cerca le foto che toccano un'area e rispondono ai filtri.
 
     Area, al massimo una: punto=(lon, lat), riquadro=(ovest, sud, est, nord),
-    geojson=percorso o dict, comune=nome o codice ISTAT. buffer è in metri.
+    file=percorso di un file spaziale (con livello, se ne ha più di uno), geojson=dict in
+    WGS 84, comune=nome o codice ISTAT. buffer è in metri.
     Filtri: ente, anni (anno o coppia), foglio, strisciata, fotogramma, negativo,
     con_anteprima (True solo con, False solo senza). Senza massimo restituisce tutte le foto, dalla più recente;
     quelle senza data sono in fondo.

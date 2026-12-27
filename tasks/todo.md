@@ -1,10 +1,10 @@
 # Piano: afn-cli
 
-Stato: approvato il 27/12/2026. Fasi 1 e 2 concluse, prove di accettazione superate (vedi `LOG.md`). Prossima: fase 2b, da approvare.
+Stato: approvato il 27/12/2026. Fasi 1, 2 e 2b concluse, prove di accettazione superate (vedi `LOG.md`). Prossima: fase 3.
 
 Obiettivo: cercare le foto dell'Aerofototeca Nazionale da riga di comando e ottenere i dati già pronti per la richiesta su eFoto.
 
-Base tecnica: Python 3.12, solo libreria standard (`argparse` con help scritto a mano, come alice-pdf), gestione con `uv`, test con `pytest`.
+Base tecnica: Python 3.12, libreria standard più DuckDB per i file spaziali (`argparse` con help scritto a mano, come alice-pdf), gestione con `uv`, test con `pytest`.
 
 ## Requisiti
 
@@ -53,15 +53,17 @@ Scelte: `anteprima` riceve gli id delle foto, al massimo 50, non un'area (lo sca
 - [x] `afn fotoindici` elenca e scarica per punto, foglio o id → verify: 32 per il foglio 249, anche dal punto; il foglio 133 trova la cartella 133-134; un file vero scaricato. Esito: fatto il 27/12, 32 da foglio e da punto, 42 per il 133, un JPG da 9,8 MB
 - [x] Help, funzioni di libreria equivalenti, README e `docs/api.md` → verify: test sull'help, ogni esempio eseguito. Esito: fatto il 27/12, 86 test senza rete e 21 con la rete
 
-## Fase 2b - File spaziali con DuckDB (da approvare)
+## Fase 2b - File spaziali con DuckDB (approvata il 27/12)
 
 Misure del 27/12 con DuckDB 2.0.1: libreria 66 MB, estensione `spatial` 104 MB, scaricata da DuckDB al primo uso in 2,4 secondi. Lettura di uno Shapefile in EPSG:32632 con riproiezione: 81 foto per Palermo, come con `--comune`. Scrittura riuscita in GeoPackage, FlatGeobuf e Shapefile.
 
-- [ ] `--file FILE` al posto di `--geojson`: ogni formato letto da `st_read` più GeoParquet, con riproiezione dal sistema di riferimento del file → verify: lo stesso confine in Shapefile EPSG:32632, GeoPackage, GeoParquet e GeoJSON dà 81
-- [ ] Errore, mai una scelta implicita, se il file non dichiara il sistema di riferimento o ha più livelli (`--livello`) → verify: test per i due casi, uscita 2
-- [ ] `--uscita FILE` per GeoPackage, FlatGeobuf e GeoParquet, formato dall'estensione; non sovrascrive → verify: 81 righe rilette, coordinate in ordine longitudine, latitudine
-- [ ] DuckDB caricato solo quando serve → verify: `afn --help` e le ricerche senza file non lo importano
-- [ ] Help: file scritti, scarico dell'estensione al primo uso, connessione a extensions.duckdb.org; README → verify: test sull'help, prova con un agente nuovo
+- [x] `--file FILE` al posto di `--geojson`: ogni formato letto da `st_read` più GeoParquet, con riproiezione dal sistema di riferimento del file → verify: lo stesso confine in Shapefile EPSG:32632, GeoPackage, GeoParquet e GeoJSON dà 81. Esito: fatto il 27/12, 81 anche da KML; `--geojson` tolto
+- [x] Errore, mai una scelta implicita, se il file non dichiara il sistema di riferimento o ha più livelli (`--livello`) → verify: test per i due casi, uscita 2. Esito: fatto il 27/12, `tests/test_spaziale.py`
+- [x] `--uscita FILE` per GeoPackage, FlatGeobuf e GeoParquet, formato dall'estensione; non sovrascrive → verify: 81 righe rilette, coordinate in ordine longitudine, latitudine. Esito: fatto il 27/12, tre formati riletti anche con terrio; Roma, 4.574 foto, in 3 secondi
+- [x] DuckDB caricato solo quando serve → verify: `afn --help` e le ricerche senza file non lo importano. Esito: fatto il 27/12, `tests/test_cli.py`
+- [x] Una richiesta alla volta su tutta la macchina, per CLI e libreria, a mezzo secondo l'una dall'altra → verify: tre processi e tre thread insieme non si sovrappongono. Esito: fatto il 27/12, `src/afn/turno.py`, `tests/test_turno.py`
+- [x] Poligoni sovrapposti fusi prima dell'invio, errore presente dalla fase 1 → verify: due riquadri sovrapposti danno le stesse foto dell'unione. Esito: fatto il 27/12, 144 invece di 137
+- [x] Help: file scritti, scarico dell'estensione al primo uso, connessione a extensions.duckdb.org; README → verify: test sull'help, prova con un agente nuovo. Esito: fatto il 27/12, due agenti nuovi, sette compiti su sette ciascuno
 
 ## Fase 3 - Richiesta e rifinitura
 
@@ -75,6 +77,7 @@ Misure del 27/12 con DuckDB 2.0.1: libreria 66 MB, estensione `spatial` 104 MB, 
 
 - Fase 1: superata due volte il 27/12, con agenti e compiti diversi (`LOG.md`)
 - Fase 2: superata il 27/12 (`LOG.md`)
+- Fase 2b: superata due volte il 27/12, con agenti diversi (`LOG.md`)
 - [ ] Un agente nuovo, con solo il nome del comando e un compito concreto, riesce al primo tentativo leggendo solo l'help → verify: esito e punti ambigui annotati in `LOG.md`
 - [ ] Se sbaglia, si corregge l'help o la CLI e si ripete con un altro agente nuovo
 

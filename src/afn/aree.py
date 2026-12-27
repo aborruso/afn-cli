@@ -2,13 +2,18 @@
 
 import json
 import re
+import unicodedata
+from difflib import SequenceMatcher
 from itertools import pairwise
 from pathlib import Path
 
+from . import spaziale
 from .errori import ErroreServizio, ErroreUso
 from .servizio import COMUNI, PROVINCE, interroga
 
 SR = {"wkid": 4326}
+# Il servizio ha risposto in 4 secondi con 5,2 milioni di caratteri, il massimo provato
+MAX_GEOMETRIA = 5_500_000
 
 
 def _controlla(lon: float, lat: float) -> None:
@@ -63,7 +68,7 @@ def da_geojson(origine) -> dict:
             raise ErroreUso(f"non riesco a leggere {origine}: {e.strerror}") from e
         except ValueError as e:
             raise ErroreUso(f"{origine} non è un file GeoJSON valido") from e
-    punti, linee, anelli = [], [], []
+    punti, linee, poligoni = [], [], []
     try:
         for g in _geometrie(origine):
             c = g["coordinates"]
@@ -77,15 +82,19 @@ def da_geojson(origine) -> dict:
                 case "MultiLineString":
                     linee += c
                 case "Polygon":
-                    anelli += _anelli(c)
+                    poligoni.append(c)
                 case "MultiPolygon":
-                    anelli += [a for p in c for a in _anelli(p)]
+                    poligoni += c
                 case altro:
-                    raise ErroreUso(f"tipo di geometria non ammesso nel GeoJSON: {altro}")
+                    raise ErroreUso(f"tipo di geometria non ammesso: {altro}")
+        anelli = [a for p in poligoni for a in p]
         for lon, lat, *_ in [*punti, *(v for parte in linee + anelli for v in parte)]:
             _controlla(lon, lat)
     except (KeyError, TypeError, ValueError, IndexError, AttributeError) as e:
         raise ErroreUso("GeoJSON non valido o senza geometrie leggibili") from e
+    if len(poligoni) > 1:
+        poligoni = spaziale.fondi(poligoni)
+    anelli = [a for p in poligoni for a in _anelli(p)]
     presenti = [
         (tipo, chiave, valori)
         for tipo, chiave, valori in (
@@ -96,17 +105,35 @@ def da_geojson(origine) -> dict:
         if valori
     ]
     if len(presenti) != 1:
-        raise ErroreUso("il GeoJSON deve contenere solo punti, solo linee o solo poligoni")
+        raise ErroreUso(
+            "l'area deve contenere solo punti, solo linee o solo poligoni"
+            if presenti
+            else "l'area non contiene geometrie"
+        )
     tipo, chiave, valori = presenti[0]
     valori = (
         [v[:2] for v in valori]
         if chiave == "points"
         else [[v[:2] for v in parte] for parte in valori]
     )
+    geometria = json.dumps({chiave: valori, "spatialReference": SR})
+    if len(geometria) > MAX_GEOMETRIA:
+        raise ErroreUso("l'area è troppo dettagliata per il servizio: semplifica le geometrie")
     return {
-        "geometry": json.dumps({chiave: valori, "spatialReference": SR}),
+        "geometry": geometria,
         "geometryType": tipo,
     }
+
+
+def da_file(file, livello: str | None = None) -> dict:
+    """Un file spaziale. Il GeoJSON è già in WGS 84 e lo leggiamo senza DuckDB."""
+    if not Path(file).is_file():
+        raise ErroreUso(f"file non trovato: {file}")
+    if Path(file).suffix.lower() in (".geojson", ".json"):
+        if livello is not None:
+            raise ErroreUso("livello non vale per i file GeoJSON")
+        return da_geojson(file)
+    return da_geojson(spaziale.leggi(file, livello))
 
 
 def _con_provincia(comuni: list[dict]) -> str:
@@ -122,7 +149,35 @@ def _con_provincia(comuni: list[dict]) -> str:
         f"{a['COMUNE']} ({sigle.get(a['COD_PROV'], '?')}) {a['PRO_COM_T']}"
         for a in (f["attributes"] for f in comuni)
     )
-    return ", ".join(sorted(voci))
+    return ", ".join(voci)
+
+
+def _piatto(nome: str) -> str:
+    """Senza accenti, apostrofi e maiuscole: Forlì, Forli' e forli diventano uguali."""
+    lettere = unicodedata.normalize("NFD", nome.lower())
+    return " ".join(re.sub(r"[^a-z ]", "", re.sub(r"[-/]", " ", lettere)).split())
+
+
+def _simili(testo: str) -> list[dict]:
+    """I comuni con il nome più vicino, tollerando accenti mancanti e refusi."""
+    tutti, pagina = [], {"exceededTransferLimit": True}
+    while pagina.get("exceededTransferLimit"):
+        pagina = interroga(
+            COMUNI,
+            outFields="COMUNE,PRO_COM_T,COD_PROV",
+            returnGeometry="false",
+            orderByFields="PRO_COM_T",
+            resultOffset=len(tutti),
+        )
+        tutti += pagina["features"]
+    cercato = _piatto(testo)
+    voti = []
+    for f in tutti:
+        nome = _piatto(f["attributes"]["COMUNE"])
+        voto = SequenceMatcher(None, cercato, nome).ratio()
+        if voto >= 0.75 or (len(cercato) > 2 and cercato in nome):
+            voti.append((voto, f))
+    return [f for _, f in sorted(voti, key=lambda v: -v[0])[:10]]
 
 
 def da_comune(comune: str) -> dict:
@@ -138,19 +193,13 @@ def da_comune(comune: str) -> dict:
     campi = {"outFields": "COMUNE,PRO_COM_T,COD_PROV", "outSR": 4326}
     trovati = interroga(COMUNI, where=dove, **campi)["features"]
     if len(trovati) > 1:
+        trovati.sort(key=lambda f: f["attributes"]["PRO_COM_T"])
         raise ErroreUso(
             f"più comuni si chiamano {testo}: usa il codice ISTAT. {_con_provincia(trovati)}"
         )
     if not trovati:
-        simili = []
-        if not testo.isdigit():
-            simili = interroga(
-                COMUNI,
-                where=f"UPPER(COMUNE) LIKE '%{re.sub("[AEIOU]''$", '_', sicuro)}%'",
-                returnGeometry="false",
-                **campi,
-            )["features"]
-        nomi = _con_provincia(simili[:10]) if simili else ""
+        simili = [] if testo.isdigit() else _simili(testo)
+        nomi = _con_provincia(simili) if simili else ""
         raise ErroreServizio(
             f"comune non trovato nei confini ISTAT 2026: {testo}"
             + (f". Nomi simili: {nomi}" if nomi else "")

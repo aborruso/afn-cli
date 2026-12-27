@@ -12,6 +12,7 @@ from . import __version__, testi
 from .catalogo import RAGGRUPPABILI, Foto, Risultato, cerca, conta, valori
 from .errori import ErroreAFN, ErroreUso
 from .immagini import controlla_cartella, fotoindici, scarica_anteprime, scarica_fotoindice
+from .spaziale import controlla_uscita, salva
 
 FORMATI = ("testo", "json", "csv", "geojson")
 MAX_PREDEFINITO = 100
@@ -26,7 +27,8 @@ MESSAGGI = (
 FILTRI = (
     "punto",
     "riquadro",
-    "geojson",
+    "file",
+    "livello",
     "comune",
     "buffer",
     "ente",
@@ -104,7 +106,16 @@ def _parser() -> _Parser:
         p.add_argument("--riquadro", type=_numeri(4, "OVEST,SUD,EST,NORD"), action=_Unica)
         p.add_argument("--buffer", type=_intero, action=_Unica)
         p.add_argument("--anni", type=_anni, action=_Unica)
-        for nome in ("comune", "geojson", "ente", "foglio", "strisciata", "fotogramma", "negativo"):
+        for nome in (
+            "comune",
+            "file",
+            "livello",
+            "ente",
+            "foglio",
+            "strisciata",
+            "fotogramma",
+            "negativo",
+        ):
             p.add_argument(f"--{nome}", action=_Unica)
         anteprima = p.add_mutually_exclusive_group()
         anteprima.add_argument("--con-anteprima", action="store_true", default=None)
@@ -125,6 +136,7 @@ def _parser() -> _Parser:
         p.add_argument("--json", action="store_true")
     p_cerca.add_argument("--conta", action="store_true")
     p_cerca.add_argument("--max", type=_intero, action=_Unica)
+    p_cerca.add_argument("--uscita", action=_Unica)
     p_cerca.add_argument("--formato", choices=FORMATI, action=_Unica)
     return principale
 
@@ -215,6 +227,10 @@ def _cerca(args) -> None:
     filtri = _filtri(args)
     if args.json and args.formato not in (None, "json"):
         raise ErroreUso("--json e --formato si escludono")
+    if args.uscita is not None:
+        if args.conta or args.formato:
+            raise ErroreUso("--uscita non si può usare con --conta o --formato")
+        controlla_uscita(args.uscita)
     formato = "json" if args.json else args.formato or "testo"
     if args.conta:
         if args.max is not None:
@@ -228,9 +244,19 @@ def _cerca(args) -> None:
             print(c.totale)
         _avvisi(args, filtri, c.totale, c.senza_data_escluse)
         return
-    massimo = MAX_PREDEFINITO if args.max is None else args.max or None
-    r = cerca(massimo=massimo, geometria=formato == "geojson", **filtri)
-    _stampa(r, formato)
+    predefinito = None if args.uscita else MAX_PREDEFINITO
+    massimo = predefinito if args.max is None else args.max or None
+    con_geometria = formato == "geojson" or args.uscita is not None
+    r = cerca(massimo=massimo, geometria=con_geometria, **filtri)
+    if args.uscita is not None:
+        percorso = salva(r, args.uscita) if len(r) else None
+        if formato == "json":
+            conteggi = {"totale": r.totale, "restituite": len(r)}
+            _json({"percorso": percorso, **conteggi, "senza_data_escluse": r.senza_data_escluse})
+        else:
+            print(f"{percorso}\t{len(r)}" if percorso else "nessuna foto trovata")
+    else:
+        _stampa(r, formato)
     if r.troncato:
         _avviso(f"restituite {len(r)} foto su {r.totale}: usa --max 0 per averle tutte")
     _avvisi(args, filtri, r.totale, r.senza_data_escluse)

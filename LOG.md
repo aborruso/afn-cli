@@ -11,3 +11,8 @@
 - Fase 2: `afn anteprima` (per id, al massimo 50) e `afn fotoindici` (elenco per foglio, punto o id; scarico solo con `--scarica`), con le funzioni di libreria equivalenti
 - Confini dei comuni: il livello ISTAT usato è quello generalizzato 2026. Il geoportale ha anche i dettagliati, ma del 2021 (`docs/api.md`)
 - Prova di accettazione della fase 2 con un agente nuovo e solo l'help: cinque compiti su cinque al primo tentativo. Dai suoi appunti: come scegliere una serie di fotoindici, fogli doppi, file già presenti segnalati anche nell'avanzamento
+- Fase 2b: DuckDB come prima dipendenza. `--file` e `--livello` al posto di `--geojson`, `--uscita` in GeoPackage, FlatGeobuf e GeoParquet. DuckDB si carica solo con questi file; il GeoJSON in ingresso resta con la libreria standard
+- Corretto un errore presente dalla fase 1: poligoni sovrapposti nello stesso GeoJSON davano risultati sbagliati (137 foto invece di 144, o tutto il catalogo). Ora vengono fusi prima dell'invio
+- Le richieste partono una alla volta su tutta la macchina, come in osservaprezzi e opensdmx, per non mettere in difficoltà il servizio
+- Prova di accettazione dei file spaziali con un agente nuovo: sette compiti su sette al primo tentativo. Dai suoi appunti: `--uscita` salva tutte le foto se non c'è `--max`
+- Ultima prova di accettazione, con un altro agente: sette compiti su sette. Corretto quello che ha trovato: i nomi simili ora tollerano accenti mancanti e refusi (`Forli` proponeva solo Forlimpopoli)

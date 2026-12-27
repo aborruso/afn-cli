@@ -3,6 +3,7 @@
 from .catalogo import ENTI, Conteggio, Foto, Risultato, Valore, cerca, conta, valori
 from .errori import ErroreAFN, ErroreServizio, ErroreUso
 from .immagini import Fotoindice, Scaricato, fotoindici, scarica_anteprime, scarica_fotoindice
+from .spaziale import salva
 
 __version__ = "0.1.0"
 
@@ -20,6 +21,7 @@ __all__ = [
     "cerca",
     "conta",
     "fotoindici",
+    "salva",
     "scarica_anteprime",
     "scarica_fotoindice",
     "valori",

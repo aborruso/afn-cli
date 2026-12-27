@@ -62,7 +62,9 @@ I confini comunali vengono dal servizio ISTAT, livello `Comuni2026`:
 
 `https://geoportale.istat.it/server/rest/services/LimAmm/LimitiAmministrativi/MapServer/61/query`
 
-Questi confini sono quelli generalizzati: Palermo ha 226 vertici, contro i 2.936 del file ISTAT dettagliato. Lo stesso geoportale pubblica quelli dettagliati, ma del 2021, in `Macro_Aree/Limiti25/MapServer/24`. Foto trovate con i generalizzati 2026 e con i dettagliati 2021: Palermo 81 e 81, Roma 4.574 e 4.588, Bologna 1.277 e 1.281, Napoli 482 e 484, Matera 395 e 396.
+Questi confini sono quelli generalizzati: Palermo ha 226 vertici, contro i 2.936 del file ISTAT dettagliato. Lo stesso geoportale pubblica quelli dettagliati, ma del 2021, in `Macro_Aree/Limiti25/MapServer/24`. Fra i servizi leggibili non ne ho trovati di più recenti; la cartella `macroaree` chiede un token e non è stata controllata. Foto trovate con i generalizzati 2026 e con i dettagliati 2021: Palermo 81 e 81, Roma 4.574 e 4.588, Bologna 1.277 e 1.281, Napoli 482 e 484, Matera 395 e 396.
+
+Poligoni sovrapposti nello stesso oggetto danno risultati sbagliati: due riquadri 137 foto invece di 144, lo stesso poligono ripetuto due volte tutto il catalogo. Vanno fusi prima dell'invio. Con migliaia di poligoni sovrapposti il servizio risponde con un errore del database.
 
 `distance` è geodetico: a 1, 3 e 10 km dà gli stessi conteggi di un cerchio geodetico inviato come poligono (differenza massima 2 su 2.130).
 

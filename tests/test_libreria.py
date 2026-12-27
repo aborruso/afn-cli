@@ -107,3 +107,14 @@ def test_comune_ambiguo_elenca_i_codici(server):
 def test_comune_inesistente(server):
     with pytest.raises(afn.ErroreServizio, match="non trovato"):
         afn.conta(comune="Paperopoli")
+
+
+@pytest.mark.parametrize(
+    ("scritto", "primo"),
+    [("Forli", "Forlì"), ("Palermi", "Palermo"), ("Reggio Emilia", "Reggio nell'Emilia")],
+)
+def test_nomi_simili(monkeypatch, scritto, primo):
+    nomi = ["Forlimpopoli", "Forlì", "Palermo", "Reggio nell'Emilia", "Roma"]
+    comuni = [{"attributes": {"COMUNE": n, "PRO_COM_T": "1", "COD_PROV": 1}} for n in nomi]
+    monkeypatch.setattr(afn.aree, "interroga", lambda *_, **__: {"features": comuni})
+    assert afn.aree._simili(scritto)[0]["attributes"]["COMUNE"] == primo

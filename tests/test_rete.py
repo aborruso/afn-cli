@@ -53,8 +53,14 @@ for _testo in (testi.VALORI, testi.ANTEPRIMA, testi.FOTOINDICI):
     ESEMPI += re.findall(r"^  (afn .*)$", _testo.split("ESEMPI\n")[1], re.MULTILINE)
 
 
+@pytest.fixture(scope="module")
+def cartella(tmp_path_factory):
+    """Una per tutti gli esempi: uno può usare il file scritto da quello prima."""
+    return tmp_path_factory.mktemp("esempi")
+
+
 @pytest.mark.parametrize("esempio", ESEMPI)
-def test_esempi_dell_help(capsys, esempio, tmp_path, monkeypatch):
-    monkeypatch.chdir(tmp_path)
+def test_esempi_dell_help(capsys, esempio, cartella, monkeypatch):
+    monkeypatch.chdir(cartella)
     assert cli.main(shlex.split(esempio)[1:]) == 0
     assert capsys.readouterr().out.strip()
