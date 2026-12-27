@@ -1,0 +1,122 @@
+# API del WebGIS AFN
+
+Note ricavate il 27 dicembre 2026 interrogando il servizio e leggendo il codice pubblico dell'app. Non è documentazione ufficiale. I conteggi si riferiscono ai dati aggiornati dall'ICCD al 29 ottobre 2026.
+
+## Indice
+
+- Servizio dei fotogrammi
+- Campi
+- Ricerca geografica
+- Ricerca per attributi
+- Anteprime
+- Fotoindici
+- Indirizzi
+- Valori mancanti e forme particolari
+- Difetti noti nei dati
+- Condizioni d'uso
+
+## Servizio dei fotogrammi
+
+ArcGIS REST, sola lettura, senza token:
+
+`https://iccd-geodati.cultura.gov.it/server/rest/services/Hosted/ftgm_4326/FeatureServer/0/query`
+
+- 165.002 poligoni, uno per fotogramma.
+- Massimo 2.000 record per chiamata; paginazione con `resultOffset`, `resultRecordCount` e `orderByFields=objectid`.
+- Formati: `json`, `geojson`, `pbf`.
+- Le coordinate native sono in EPSG:3857, nonostante il nome del livello. Usare `inSR` e `outSR`.
+- Con poligoni lunghi usare POST.
+
+## Campi
+
+Tutti hanno il prefisso `ftgm_4326_`, tranne `objectid`.
+
+| Campo | Contenuto |
+|---|---|
+| `voli_ente` | ente produttore (11 valori: AM, EIRA, ESACTA, IGM, IGNOTO, INCERTO, LW, RAF, SAF, USAAF, VB) |
+| `voli_datx`, `voli_dyea`, `voli_dmon`, `voli_dday` | data del volo come testo, anno, mese, giorno |
+| `voli_ttle` | titolo del volo |
+| `stri_figm` | foglio IGM 1:100.000 (testo) |
+| `stri_nust` | numero di strisciata (testo) |
+| `ftgm_nust` | numero di fotogramma (testo) |
+| `flat_ngtv_list` | numero di negativo AFN |
+| `stri_scla`, `stri_quta`, `stri_flen`, `stri_cmra` | scala, quota in metri, focale in mm, macchina fotografica |
+| `flat_supt_list` | supporti conservati |
+| `flat_fles` | file già prodotti dalla scansione |
+| `flat_min` | URL dell'anteprima, sul vecchio dominio |
+
+## Ricerca geografica
+
+Sempre con `spatialRel=esriSpatialRelIntersects`.
+
+| Ricerca | Parametri | Caso di prova | Foto |
+|---|---|---|---|
+| Punto | `geometryType=esriGeometryPoint`, `geometry=lon,lat`, `inSR=4326` | `13.3615,38.1157` | 23 |
+| Punto con buffer | come sopra, più `distance=1000`, `units=esriSRUnit_Meter` | stesso punto | 27 |
+| Linea | `esriGeometryPolyline`, `paths` | `13.30,38.10` - `13.40,38.15` | 39 |
+| Poligono | `esriGeometryPolygon`, `rings` | rettangolo `13.33,38.10,13.39,38.14` | 46 |
+| Riquadro | `esriGeometryEnvelope` | stesso rettangolo | 46 |
+| Comune | poligono ISTAT | Palermo (`PRO_COM` 82053) | 81 |
+
+I confini comunali vengono dal servizio ISTAT, livello `Comuni2026`:
+
+`https://geoportale.istat.it/server/rest/services/LimAmm/LimitiAmministrativi/MapServer/61/query`
+
+`distance` è geodetico: a 1, 3 e 10 km dà gli stessi conteggi di un cerchio geodetico inviato come poligono (differenza massima 2 su 2.130).
+
+Il WebGIS ordina i risultati per «centralità», cioè per distanza del punto dai bordi del fotogramma. La formula non è ancora ricostruita.
+
+## Ricerca per attributi
+
+Clausole SQL nel parametro `where`, combinabili con la geometria.
+
+| Filtro | Foto |
+|---|---|
+| `stri_figm='249'` | 128 |
+| `stri_figm='249' AND voli_ente='VB'` | 53 |
+| `... AND stri_nust='20'` | 13 |
+| `... AND ftgm_nust='5796'` | 1 |
+| `voli_dyea BETWEEN 1950 AND 1959` | 20.637 |
+| `flat_min<>''` | 26.358 |
+
+Nella tabella i campi sono senza prefisso per brevità. I valori possibili di un campo, con il conteggio, si ottengono con `groupByFieldsForStatistics` e `outStatistics`.
+
+## Anteprime
+
+Solo 26.358 foto su 165.002 (16%) hanno `flat_min`. L'URL punta a `afn.beniculturali.it`, che non risponde. Va riscritto tenendo la parte da `arcv_` in poi:
+
+`https://iccd-geodati.cultura.gov.it/afn-webgis/img/thumbs/arcv_...`
+
+Sono JPG di circa 215 pixel per lato. Provate 15, tutte disponibili.
+
+## Fotoindici
+
+Catalogo di 6.723 documenti:
+
+`https://iccd-geodati.cultura.gov.it/afn-webgis/img/fotoindici/catalogo-fotoindici.json`
+
+Da un punto si ricava il foglio con il livello `Hosted/serie100_IGM/FeatureServer/0` (campo `sheet`), poi si filtra il catalogo su `folder.sheets`. Il file si scarica aggiungendo `path` (codificato) a `https://iccd-geodati.cultura.gov.it/afn-webgis/img/fotoindici/`.
+
+Attenzione agli zeri: il catalogo usa `001`, il livello dei fotogrammi `1`. Per il foglio 249 i fotoindici sono 32.
+
+## Indirizzi
+
+Il WebGIS usa il geocodificatore mondiale di Esri (`findAddressCandidates`, `countryCode=ITA`).
+
+## Valori mancanti e forme particolari
+
+- Zero vuol dire «dato mancante» in anno, mese, giorno, scala, quota e focale. La stringa vuota negli altri campi.
+- `voli_datx` è un testo con le parti ignote segnate da `?`, per esempio `1943-08-??` (27.986 foto).
+- `flat_ngtv_list` può contenere due negativi separati da virgola (19 foto) ed è vuoto in 124.586.
+- `stri_figm` può indicare due fogli (`133-134`) o avere una lettera (`14A`).
+- Gli errori arrivano con HTTP 200 e un oggetto `error` nel corpo.
+- Il catalogo arriva fino all'Eritrea, ma solo 7 foto sono fuori dal riquadro dell'Italia.
+
+## Difetti noti nei dati
+
+- 12 fotogrammi hanno anno 2044, probabilmente 1944.
+- 2.809 fotogrammi hanno anno 0, cioè senza data.
+
+## Condizioni d'uso
+
+Nel livello dei fotogrammi non è indicata una licenza. Le immagini hanno condizioni proprie, descritte nella [guida utente](https://iccd-geodati.cultura.gov.it/afn-webgis/docs/GUIDA%20UTENTE2026.pdf).
