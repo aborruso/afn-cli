@@ -17,7 +17,7 @@ Aiutami a usare afn-cli (https://github.com/aborruso/afn-cli), una CLI Python no
 
 Procedi così:
 1. Esegui `afn --version`. Se risponde `afn 0.4.0` o una versione successiva, la CLI è già installata: non chiedermi nulla e vai al punto 3.
-2. Se manca o è più vecchia e l'ambiente lo permette, chiedimi conferma e installala con `uv tool install git+https://github.com/aborruso/afn-cli`, oppure aggiornala con `uv tool upgrade afn-cli`. Serve Python 3.12 o successivo. Se manca `uv`, chiedimi se installarlo seguendo https://docs.astral.sh/uv/getting-started/installation/. Non è su PyPI: il pacchetto `afn` che trovi lì è un'altra cosa. Poi ripeti `afn --version`.
+2. Se manca o è più vecchia e l'ambiente lo permette, chiedimi conferma e installala con `uv tool install afn-cli`, oppure aggiornala con `uv tool upgrade afn-cli`. Serve Python 3.12 o successivo. Se manca `uv`, chiedimi se installarlo seguendo https://docs.astral.sh/uv/getting-started/installation/. Il pacchetto si chiama `afn-cli`: `afn`, su PyPI, è un'altra cosa. Poi ripeti `afn --version`.
 3. Leggi `afn --help`. È pensato per gli agenti, quindi usalo come guida principale e apri il `--help` di ogni comando prima di usarlo.
 4. Fai una sola ricerca di prova: `afn cerca --comune Palermo --max 3 --json`. A dicembre 2026 `totale` era 81; se il catalogo è stato aggiornato può essere diverso. Mostrami il totale e, per ogni foto, data, ente, scala, titolo del volo e se ha un'anteprima.
 5. Solo alla fine, in un unico messaggio, chiedimi quale luogo e quale periodo mi interessano e proponimi due o tre ricerche possibili. Se poi scelgo delle foto da chiedere all'ICCD, prepara il testo con `--formato efoto` e, per le foto senza anno, aggiungi il titolo del volo, come spiega l'help: la richiesta la invio io da https://efotoiccd.cultura.gov.it/.
@@ -39,8 +39,10 @@ Mostrami i comandi usati e i risultati reali, con la fonte, le date disponibili 
 Serve Python 3.12 o successivo. Le dipendenze sono DuckDB, che legge e scrive i file spaziali, e portalocker. Al primo uso con un file spaziale DuckDB scarica la sua estensione `spatial`, circa 100 MB.
 
 ```bash
-uv tool install git+https://github.com/aborruso/afn-cli
+uv tool install afn-cli
 ```
+
+Il pacchetto su PyPI si chiama `afn-cli`, il comando `afn`. Il pacchetto `afn` è un altro progetto.
 
 ## Uso da terminale
 
@@ -104,6 +106,6 @@ uv run pytest           # senza rete
 uv run pytest -m rete   # contro il servizio vero
 ```
 
-Come funziona il servizio: [docs/api.md](docs/api.md). Requisiti della CLI: [docs/requisiti-cli-agenti.md](docs/requisiti-cli-agenti.md). Piano: [tasks/todo.md](tasks/todo.md).
+Come funziona il servizio: [docs/api.md](https://github.com/aborruso/afn-cli/blob/main/docs/api.md). Requisiti della CLI: [docs/requisiti-cli-agenti.md](https://github.com/aborruso/afn-cli/blob/main/docs/requisiti-cli-agenti.md). Piano: [tasks/todo.md](https://github.com/aborruso/afn-cli/blob/main/tasks/todo.md).
 
 Licenza del codice: MIT.

@@ -30,3 +30,4 @@
 - Prova di accettazione della fase 4 con due agenti nuovi: cinque compiti su cinque al primo tentativo, tutti e due. Dai loro appunti: errore «troppi valori», `--ente` in minuscolo, `--max` con `--uscita`, file già esistenti e testo senza risultati ora dichiarati nel JSON
 - Versione 0.4.0
 - Help in JSON: dichiarato fra i vincoli che `--livello` non vale con i file GeoJSON e GeoParquet. Prima era solo nella descrizione
+- Versione 0.4.1, la prima su PyPI: https://pypi.org/project/afn-cli/. Metadati, link assoluti nel README, sorgenti limitati a codice e test. Installata da PyPI e provata con Python 3.12 e 3.14

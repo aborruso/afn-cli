@@ -6,7 +6,7 @@ from .errori import ErroreAFN, ErroreServizio, ErroreUso
 from .immagini import Fotoindice, Scaricato, fotoindici, scarica_anteprime, scarica_fotoindice
 from .spaziale import salva
 
-__version__ = "0.4.0"
+__version__ = "0.4.1"
 
 __all__ = [
     "ENTI",
