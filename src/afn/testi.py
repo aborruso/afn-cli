@@ -159,6 +159,7 @@ COMANDI
 
 OPZIONI
   -h, --help   questo help
+  --json       con --help, l'help in JSON, anche di un solo comando: afn cerca --help --json
   --version    versione
 
 OUTPUT

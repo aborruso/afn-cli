@@ -63,6 +63,8 @@ afn fotoindici --id fi-6c7b4a8c0db8 --scarica
 
 `afn --help` e l'help di ogni comando descrivono opzioni, output ed errori. L'help è pensato per bastare anche a un agente AI.
 
+Per i programmi che guidano più strumenti lo stesso help è anche in JSON: `afn --help --json` dà l'indice, `afn COMANDO --help --json` descrive un comando con opzioni, vincoli, output, effetti e codici di uscita.
+
 ## Uso da Python
 
 ```python

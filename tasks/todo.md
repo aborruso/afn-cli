@@ -75,12 +75,21 @@ Misure del 27/12 con DuckDB 2.0.1: libreria 66 MB, estensione `spatial` 104 MB, 
 - [x] Ordinamento per centralità, `--ordine centralita` → verify: stessi valori del WebGIS. Esito: fatto il 27/12, 23 foto a Palermo lette dal WebGIS, scarto massimo 0,002. Il valore 0,804 del piano non è stato riprovato: manca il punto a cui si riferiva
 - [x] README con esempi provati → verify: ogni comando del README eseguito. Esito: fatto il 27/12, `tests/test_rete.py` li esegue
 
+## Fase 4 - Help in JSON
+
+- [x] `afn --help --json` e `afn COMANDO --help --json`, `src/afn/descrizione.py` → verify: JSON valido, uscita 0, stesso risultato con le opzioni in ogni ordine; comando inesistente uscita 2 e stdout vuoto. Esito: fatto il 27/12, `tests/test_descrizione.py`
+- [x] Testo e JSON non divergono → verify: opzioni uguali a quelle del parser, testi presenti alla lettera nell'help. Esito: fatto il 27/12, `tests/test_descrizione.py`
+- [x] Vincoli dichiarati veri → verify: combinazioni vietate con uscita 2, ammesse fino alla richiesta di rete. Esito: fatto il 27/12, `tests/test_descrizione.py`
+- [x] Prova di accettazione con un agente nuovo che ha solo la CLI → verify: esito in `LOG.md`. Esito: fatto il 27/12, due agenti nuovi, cinque compiti su cinque ciascuno
+
+
 ## Accettazione, alla fine di ogni fase
 
 - Fase 1: superata due volte il 27/12, con agenti e compiti diversi (`LOG.md`)
 - Fase 2: superata il 27/12 (`LOG.md`)
 - Fase 2b: superata due volte il 27/12, con agenti diversi (`LOG.md`)
 - Fase 3: superata il 27/12 (`LOG.md`)
+- Fase 4: superata due volte il 27/12, con agenti e compiti diversi (`LOG.md`)
 - [ ] Un agente nuovo, con solo il nome del comando e un compito concreto, riesce al primo tentativo leggendo solo l'help → verify: esito e punti ambigui annotati in `LOG.md`
 - [ ] Se sbaglia, si corregge l'help o la CLI e si ripete con un altro agente nuovo
 

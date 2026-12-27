@@ -52,10 +52,15 @@ FILTRI = (
 class _Parser(argparse.ArgumentParser):
     def __init__(self, *args, testo: str = "", **kwargs):
         super().__init__(*args, allow_abbrev=False, **kwargs)
-        self._testo = testo
+        self.testo = testo
+        self.aiuto_json = False
 
     def format_help(self):
-        return self._testo
+        if self.aiuto_json:
+            from .descrizione import descrivi
+
+            return descrivi(self)
+        return self.testo
 
     def error(self, message):
         for modello, italiano in MESSAGGI:
@@ -120,7 +125,7 @@ def _intero(testo: str) -> int:
     return int(testo)
 
 
-def _parser() -> _Parser:
+def _parser(aiuto_json: bool = False) -> _Parser:
     principale = _Parser(prog="afn", testo=testi.PRINCIPALE)
     principale.add_argument("--version", action="version", version=f"afn {__version__}")
     comandi = principale.add_subparsers(dest="comando", metavar="COMANDO", parser_class=_Parser)
@@ -172,6 +177,8 @@ def _parser() -> _Parser:
     p_cerca.add_argument("--uscita", action=_Unica)
     p_cerca.add_argument("--ordine", choices=ORDINI, action=_Unica)
     p_cerca.add_argument("--formato", choices=FORMATI, action=_Unica)
+    for p in (principale, *comandi.choices.values()):
+        p.aiuto_json = aiuto_json
     return principale
 
 
@@ -392,8 +399,9 @@ COMANDI = {
 
 
 def main(argomenti: list[str] | None = None) -> int:
+    argomenti = sys.argv[1:] if argomenti is None else argomenti
     try:
-        args = _parser().parse_args(argomenti)
+        args = _parser(aiuto_json="--json" in argomenti).parse_args(argomenti)
         if not args.comando:
             raise ErroreUso(f"manca il comando: {', '.join(COMANDI)}. Vedi afn --help")
         COMANDI[args.comando](args)
