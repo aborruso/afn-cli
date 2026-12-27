@@ -13,6 +13,8 @@ Note ricavate il 27 dicembre 2026 interrogando il servizio e leggendo il codice 
 - Indirizzi
 - Valori mancanti e forme particolari
 - Difetti noti nei dati
+- Richiesta su eFoto
+- Ricerca avanzata del WebGIS
 - Condizioni d'uso
 
 ## Servizio dei fotogrammi
@@ -126,6 +128,14 @@ Il WebGIS usa il geocodificatore mondiale di Esri (`findAddressCandidates`, `cou
 
 - 12 fotogrammi hanno anno 2044, probabilmente 1944.
 - 2.809 fotogrammi hanno anno 0, cioè senza data.
+
+## Richiesta su eFoto
+
+«Copia elenco», nella cartella di lavoro del WebGIS, prepara il testo da incollare nel modulo di richiesta di eFoto. `afn.testo_efoto` lo riproduce: il test lo confronta con il testo copiato dal WebGIS il 27/12/2026 per 12 foto, scelte per avere date incomplete, dati mancanti e due negativi. L'esportazione in Excel ha gli stessi 13 campi. La cartella contiene al massimo 500 foto.
+
+## Ricerca avanzata del WebGIS
+
+Filtra per ente, foglio, strisciata, fotogramma, descrizione del volo, data (giorno preciso, mese e anno, solo anno, intervallo di date), scala media, quota di volo e lunghezza focale, anche solo nell'area visibile in mappa. «Importazione» usa un'area da file.
 
 ## Condizioni d'uso
 

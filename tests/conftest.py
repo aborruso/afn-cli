@@ -73,7 +73,7 @@ class Servizio:
             corpo = {"features": [provincia] if "COD_PROV IN" in p["where"] else self.comuni}
         elif "serie100_IGM" in richiesta.full_url:
             corpo = {"features": [{"attributes": {"sheet": f}} for f in self.fogli]}
-        elif "ftgm_id IN" in p["where"]:
+        elif "ftgm_id IN" in p["where"] and "flat_min" in p.get("outFields", "")[:50]:
             chiesti = p["where"].split("(")[1].rstrip(")").split(",")
             corpo = {
                 "features": [

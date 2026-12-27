@@ -21,6 +21,7 @@ afn cerca --comune Palermo --conta
 afn cerca --punto 13.3615,38.1157 --buffer 1000 --json
 afn cerca --comune Roma --anni 1943-1945 --con-anteprima --max 0 --formato csv
 afn valori anno --comune Palermo
+afn cerca --id 156937,123884 --formato efoto
 afn cerca --file area.gpkg --anni 1943-1945 --conta
 afn cerca --comune Palermo --uscita palermo.gpkg
 afn anteprima 165995 --cartella anteprime
@@ -42,6 +43,7 @@ foto[0].anno, foto[0].negativi, foto[0].anteprima
 afn.conta(comune="Palermo").totale
 afn.valori("ente", comune="Palermo")
 
+print(afn.testo_efoto(afn.cerca(id=[156937, 123884])))
 afn.salva(afn.cerca(comune="Palermo", geometria=True), "palermo.gpkg")
 
 afn.scarica_anteprime([165995, 165996], "anteprime")
@@ -57,6 +59,7 @@ afn.scarica_fotoindice(mappe[0], "fotoindici")
 - La ricerca trova le foto che toccano l'area, non solo quelle che la coprono.
 - Le richieste ai servizi partono una alla volta e ad almeno mezzo secondo l'una dall'altra, anche fra più comandi o thread sulla stessa macchina. Lanciarne tanti insieme non serve.
 - Solo il 16% delle foto ha un'anteprima.
+- `--formato efoto` prepara il testo da incollare nella richiesta su eFoto, uguale a quello di «Copia elenco» del WebGIS. La richiesta va inviata a mano dal sito.
 - Un fotoindice è una carta con le posizioni dei fotogrammi, non una foto. Ogni file pesa di solito 3-14 MB.
 - Il servizio non indica una licenza per i dati. Le immagini hanno condizioni proprie, descritte nella [guida dell'ICCD](https://iccd-geodati.cultura.gov.it/afn-webgis/docs/GUIDA%20UTENTE2026.pdf).
 

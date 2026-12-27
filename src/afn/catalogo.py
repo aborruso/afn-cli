@@ -30,6 +30,7 @@ CAMPI = {
 }
 RAGGRUPPABILI = ("ente", "foglio", "anno", "strisciata")
 PAGINA = 2000
+MAX_ID = 500
 ORDINE = f"{P}voli_dyea DESC,{P}voli_dmon DESC,{P}voli_dday DESC,objectid"
 
 
@@ -151,6 +152,7 @@ def _ricerca(
     geojson=None,
     comune=None,
     buffer=None,
+    id=None,
     ente=None,
     anni=None,
     foglio=None,
@@ -179,6 +181,11 @@ def _ricerca(
             raise ErroreUso("buffer deve essere fra 1 e 100000 metri")
 
     dove = []
+    if id is not None:
+        richiesti = [id] if isinstance(id, int) else list(id)
+        if not 1 <= len(richiesti) <= MAX_ID:
+            raise ErroreUso(f"servono da 1 a {MAX_ID} id, non {len(richiesti)}")
+        dove.append(f"{P}{CAMPI['id']} IN ({','.join(str(int(i)) for i in richiesti)})")
     if ente is not None:
         if ente.strip().upper() not in ENTI:
             raise ErroreUso(f"ente sconosciuto: {ente}. Ammessi: {', '.join(ENTI)}")
@@ -239,7 +246,7 @@ def cerca(*, massimo: int | None = None, geometria: bool = False, **filtri) -> R
     Area, al massimo una: punto=(lon, lat), riquadro=(ovest, sud, est, nord),
     file=percorso di un file spaziale (con livello, se ne ha più di uno), geojson=dict in
     WGS 84, comune=nome o codice ISTAT. buffer è in metri.
-    Filtri: ente, anni (anno o coppia), foglio, strisciata, fotogramma, negativo,
+    Filtri: id (uno o più, al massimo 500), ente, anni (anno o coppia), foglio, strisciata, fotogramma, negativo,
     con_anteprima (True solo con, False solo senza). Senza massimo restituisce tutte le foto, dalla più recente;
     quelle senza data sono in fondo.
     """

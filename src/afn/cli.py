@@ -10,11 +10,12 @@ from dataclasses import asdict
 
 from . import __version__, testi
 from .catalogo import RAGGRUPPABILI, Foto, Risultato, cerca, conta, valori
+from .efoto import testo_efoto
 from .errori import ErroreAFN, ErroreUso
 from .immagini import controlla_cartella, fotoindici, scarica_anteprime, scarica_fotoindice
 from .spaziale import controlla_uscita, salva
 
-FORMATI = ("testo", "json", "csv", "geojson")
+FORMATI = ("testo", "json", "csv", "geojson", "efoto")
 MAX_PREDEFINITO = 100
 MESSAGGI = (
     (r"^unrecognized arguments: ", "argomenti sconosciuti: "),
@@ -31,6 +32,7 @@ FILTRI = (
     "livello",
     "comune",
     "buffer",
+    "id",
     "ente",
     "anni",
     "foglio",
@@ -88,6 +90,10 @@ def _elenco(testo: str) -> list[str]:
     return [x.strip() for x in testo.split(",")]
 
 
+def _numeri_interi(testo: str) -> list[int]:
+    return list(dict.fromkeys(_intero(x) for x in _elenco(testo)))
+
+
 def _intero(testo: str) -> int:
     if not (testo.isascii() and testo.isdigit()):
         raise argparse.ArgumentTypeError(f"serve un numero intero da 0 in su, non '{testo}'")
@@ -105,6 +111,7 @@ def _parser() -> _Parser:
         p.add_argument("--punto", type=_numeri(2, "LON,LAT"), action=_Unica)
         p.add_argument("--riquadro", type=_numeri(4, "OVEST,SUD,EST,NORD"), action=_Unica)
         p.add_argument("--buffer", type=_intero, action=_Unica)
+        p.add_argument("--id", type=_numeri_interi, action=_Unica)
         p.add_argument("--anni", type=_anni, action=_Unica)
         for nome in (
             "comune",
@@ -193,6 +200,8 @@ def _stampa(r: Risultato, formato: str) -> None:
         scrittore = csv.DictWriter(sys.stdout, colonne, lineterminator="\n")
         scrittore.writeheader()
         scrittore.writerows(f.dizionario() | {"negativi": "; ".join(f.negativi)} for f in r)
+    elif formato == "efoto" and len(r):
+        print(testo_efoto(r))
     else:
         print("\n".join(_riga(f) for f in r) or "nessuna foto trovata")
 
@@ -202,6 +211,9 @@ def _filtri(args) -> dict:
 
 
 def _avvisi(args, filtri: dict, totale: int, senza_data: int) -> None:
+    if args.id and totale < len(args.id):
+        _avviso(f"{len(args.id) - totale} id su {len(args.id)} inesistenti o esclusi dal resto")
+        return
     if senza_data:
         _avviso(f"--anni ha escluso {senza_data} foto senza data che rispondono al resto")
     if totale:

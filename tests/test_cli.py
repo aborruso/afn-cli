@@ -69,6 +69,8 @@ def test_help_descrive_ogni_campo():
         (["cerca", "--ente", "VB", "--uscita", "x.shp"], "estensione non ammessa"),
         (["cerca", "--ente", "VB", "--uscita", "x.gpkg", "--conta"], "non si può usare"),
         (["cerca", "--ente", "VB", "--uscita", "x.gpkg", "--formato", "csv"], "non si può usare"),
+        (["cerca", "--id", "1,x"], "numero intero"),
+        (["cerca", "--id", ",".join(map(str, range(501)))], "da 1 a 500"),
         (["valori"], "manca: campo"),
         (["valori", "scala"], "valore non ammesso"),
         (["anteprima"], "manca: id"),
@@ -243,3 +245,14 @@ def test_estensione_spatial_non_scaricabile(server, capsys, tmp_path, monkeypatc
 def test_duckdb_si_carica_solo_quando_serve():
     codice = "import sys, afn.cli; sys.exit('duckdb' in sys.modules)"
     assert subprocess.run([sys.executable, "-c", codice], check=False).returncode == 0
+
+
+def test_efoto_per_id(server, capsys):
+    codice, out, err = esegui(capsys, "cerca", "--id", "1,2,2", "--formato", "efoto")
+    assert codice == 0 and out.startswith("1.\nEnte produttore: RAF | Data del volo: agosto 1943 |")
+    assert "ftgm_id IN (1,2)" in server.richieste[0]["where"]
+    assert "1 id su 2 inesistenti" in err
+    server.totale = 0
+    assert (
+        esegui(capsys, "cerca", "--ente", "VB", "--formato", "efoto")[1] == "nessuna foto trovata\n"
+    )

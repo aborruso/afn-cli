@@ -1,4 +1,5 @@
 import json
+from pathlib import Path
 
 import pytest
 
@@ -118,3 +119,11 @@ def test_nomi_simili(monkeypatch, scritto, primo):
     comuni = [{"attributes": {"COMUNE": n, "PRO_COM_T": "1", "COD_PROV": 1}} for n in nomi]
     monkeypatch.setattr(afn.aree, "interroga", lambda *_, **__: {"features": comuni})
     assert afn.aree._simili(scritto)[0]["attributes"]["COMUNE"] == primo
+
+
+def test_efoto_uguale_al_webgis():
+    """L'atteso è il testo di «Copia elenco» nel WebGIS, copiato il 27/12/2026 per le stesse foto."""
+    qui = Path(__file__).parent
+    righe = json.loads((qui / "efoto_righe.json").read_text())
+    atteso = (qui / "efoto_atteso.txt").read_text()
+    assert afn.testo_efoto(afn.catalogo._foto(r, None) for r in righe) == atteso

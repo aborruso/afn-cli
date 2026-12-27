@@ -1,0 +1,83 @@
+1.
+Ente produttore: VB | Data del volo: 17 giugno 1955 | Foglio IGM: 249
+Strisciata: 21B | Fotogramma: 9272 | Negativo AFN: 202401
+Giorno: 17 | Mese: 6 | Anno del volo: 1955
+Scala media (denominatore n di 1:n): 34707 | Quota di volo (m): Non disponibile
+Macchina fotografica: Non disponibile | Lunghezza focale (mm): Non disponibile
+
+2.
+Ente produttore: AM | Data del volo: 1954 | Foglio IGM: 198
+Strisciata: 8 | Fotogramma: 9 | Negativo AFN: Non disponibile
+Giorno: 0 | Mese: 0 | Anno del volo: 1954
+Scala media (denominatore n di 1:n): 30500 | Quota di volo (m): Non disponibile
+Macchina fotografica: R. B. Zeiss | Lunghezza focale (mm): Non disponibile
+
+3.
+Ente produttore: AM | Data del volo: Non disponibile | Foglio IGM: 183-184
+Strisciata: 4 | Fotogramma: 3 | Negativo AFN: 2053
+Giorno: 0 | Mese: 0 | Anno del volo: 0
+Scala media (denominatore n di 1:n): 12100 | Quota di volo (m): Non disponibile
+Macchina fotografica: R. B. Zeiss | Lunghezza focale (mm): Non disponibile
+
+4.
+Ente produttore: AM | Data del volo: gennaio (anno non indicato) | Foglio IGM: 214
+Strisciata: 45 | Fotogramma: 126 | Negativo AFN: 2099
+Giorno: 0 | Mese: 1 | Anno del volo: 0
+Scala media (denominatore n di 1:n): 16200 | Quota di volo (m): Non disponibile
+Macchina fotografica: R. B. Zeiss | Lunghezza focale (mm): 200.35
+
+5.
+Ente produttore: ESACTA | Data del volo: 6 giugno 1964 | Foglio IGM: 141
+Strisciata: 3A | Fotogramma: 4935 | Negativo AFN: 99891
+Giorno: 6 | Mese: 6 | Anno del volo: 1964
+Scala media (denominatore n di 1:n): 7900 | Quota di volo (m): 1500
+Macchina fotografica: Foma 53 | Lunghezza focale (mm): 152
+
+6.
+Ente produttore: LW | Data del volo: agosto 1943 | Foglio IGM: 249
+Strisciata: F-IS | Fotogramma: 87 | Negativo AFN: 53857
+Giorno: 0 | Mese: 8 | Anno del volo: 1943
+Scala media (denominatore n di 1:n): 54000 | Quota di volo (m): Non disponibile
+Macchina fotografica: R. B. Zeiss | Lunghezza focale (mm): 200.15
+
+7.
+Ente produttore: AM | Data del volo: 1 gennaio (anno non indicato) | Foglio IGM: 150
+Strisciata: 7 | Fotogramma: 14 | Negativo AFN: Non disponibile
+Giorno: 1 | Mese: 1 | Anno del volo: 0
+Scala media (denominatore n di 1:n): 9700 | Quota di volo (m): Non disponibile
+Macchina fotografica: R. B. Zeiss | Lunghezza focale (mm): 200.1
+
+8.
+Ente produttore: ESACTA | Data del volo: 1970, giorno 1 | Foglio IGM: 210
+Strisciata: 41 | Fotogramma: 6917 | Negativo AFN: 90412
+Giorno: 1 | Mese: 0 | Anno del volo: 1970
+Scala media (denominatore n di 1:n): 10400 | Quota di volo (m): Non disponibile
+Macchina fotografica: Wild RC5A | Lunghezza focale (mm): 152
+
+9.
+Ente produttore: AM | Data del volo: 19 settembre 1957 | Foglio IGM: 149
+Strisciata: 1 | Fotogramma: 20 | Negativo AFN: 295549, 62637
+Giorno: 19 | Mese: 9 | Anno del volo: 1957
+Scala media (denominatore n di 1:n): 13000 | Quota di volo (m): Non disponibile
+Macchina fotografica: Non disponibile | Lunghezza focale (mm): Non disponibile
+
+10.
+Ente produttore: ESACTA | Data del volo: giorno 1 (anno e mese non indicati) | Foglio IGM: 188
+Strisciata: 1A | Fotogramma: 7559 | Negativo AFN: 79714
+Giorno: 1 | Mese: 0 | Anno del volo: 0
+Scala media (denominatore n di 1:n): 12000 | Quota di volo (m): Non disponibile
+Macchina fotografica: Wild RC5A | Lunghezza focale (mm): 152
+
+11.
+Ente produttore: RAF | Data del volo: 14 aprile 2044 | Foglio IGM: 40
+Strisciata: 239 | Fotogramma: 4153 | Negativo AFN: Non disponibile
+Giorno: 14 | Mese: 4 | Anno del volo: 2044
+Scala media (denominatore n di 1:n): Non disponibile | Quota di volo (m): Non disponibile
+Macchina fotografica: Non disponibile | Lunghezza focale (mm): Non disponibile
+
+12.
+Ente produttore: IGM | Data del volo: 29 febbraio 1952 | Foglio IGM: 234
+Strisciata: 32 | Fotogramma: 68 | Negativo AFN: Non disponibile
+Giorno: 29 | Mese: 2 | Anno del volo: 1952
+Scala media (denominatore n di 1:n): 8300 | Quota di volo (m): 1600
+Macchina fotografica: R. B. Zeiss | Lunghezza focale (mm): 200
