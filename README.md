@@ -6,6 +6,32 @@ Interroga lo stesso servizio pubblico usato dal [WebGIS AFN](https://iccd-geodat
 
 Progetto non ufficiale.
 
+## Agent quickstart
+
+Copia e incolla questo prompt in un agente AI che possa eseguire comandi, senza installare prima skill o server MCP: controlla se `afn` c'è, chiede conferma prima di installarlo, fa una ricerca reale e propone come proseguire.
+
+```text
+Aiutami a usare afn-cli (https://github.com/aborruso/afn-cli), una CLI Python non ufficiale che cerca nel catalogo online dell'Aerofototeca Nazionale (ICCD, Ministero della Cultura), senza modificarlo: circa 165.000 fotografie aeree storiche, quasi tutte dal 1941 agli anni Settanta. Restituisce i dati delle foto e, quando c'è, una piccola anteprima. Le foto in alta risoluzione si chiedono all'ICCD.
+
+Procedi così:
+1. Esegui `afn --version`. Se risponde `afn 0.3.0` o una versione successiva, la CLI è già installata: non chiedermi nulla e vai al punto 3.
+2. Se manca o è più vecchia e l'ambiente lo permette, chiedimi conferma e installala con `uv tool install git+https://github.com/aborruso/afn-cli`, oppure aggiornala con `uv tool upgrade afn-cli`. Serve Python 3.12 o successivo. Se manca `uv`, chiedimi se installarlo seguendo https://docs.astral.sh/uv/getting-started/installation/. Non è su PyPI: il pacchetto `afn` che trovi lì è un'altra cosa. Poi ripeti `afn --version`.
+3. Leggi `afn --help`. È pensato per gli agenti, quindi usalo come guida principale e apri il `--help` di ogni comando prima di usarlo.
+4. Fai una sola ricerca di prova: `afn cerca --comune Palermo --max 3 --json`. A dicembre 2026 `totale` era 81; se il catalogo è stato aggiornato può essere diverso. Mostrami il totale e, per ogni foto, data, ente, scala, titolo del volo e se ha un'anteprima.
+5. Solo alla fine, in un unico messaggio, chiedimi quale luogo e quale periodo mi interessano e proponimi due o tre ricerche possibili. Se poi scelgo delle foto da chiedere all'ICCD, prepara il testo con `--formato efoto` e, per le foto senza anno, aggiungi il titolo del volo, come spiega l'help: la richiesta la invio io da https://efotoiccd.cultura.gov.it/.
+
+Regole:
+- Zero risultati non vuol dire che la foto non esista: il catalogo online è solo una parte dell'archivio. Dimmelo.
+- Le foto trovate toccano l'area cercata, ma possono non coprirla tutta.
+- `--anni` esclude le foto senza data: riportami quante sono, se la CLI lo segnala.
+- Le coordinate si scrivono longitudine,latitudine. Se più comuni hanno lo stesso nome, chiedimi quale.
+- Il catalogo non indica una licenza per i dati: dimmelo, senza dedurne tu le condizioni d'uso. Per le immagini valgono le condizioni dell'ICCD: https://iccd-geodati.cultura.gov.it/afn-webgis/docs/GUIDA%20UTENTE2026.pdf
+- Il servizio è di un ente pubblico: non scaricare in blocco le anteprime o l'intero catalogo.
+- Per il resto segui https://github.com/aborruso/afn-cli/blob/main/README.md
+
+Mostrami i comandi usati e i risultati reali, con la fonte, le date disponibili e i limiti. Se installazione, rete o esecuzione non sono disponibili, dimmi cosa è bloccato e dammi i comandi documentati da lanciare a mano. Non inventare risultati e non dire di aver eseguito ciò che non hai eseguito. Rispondimi nella mia lingua.
+```
+
 ## Installazione
 
 Serve Python 3.12 o successivo. Le dipendenze sono DuckDB, che legge e scrive i file spaziali, e portalocker. Al primo uso con un file spaziale DuckDB scarica la sua estensione `spatial`, circa 100 MB.

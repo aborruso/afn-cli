@@ -24,3 +24,4 @@
 - `--indirizzo` tolto dal piano: bastano le coordinate
 - Prova di accettazione della fase 3 con un agente nuovo: sette compiti su sette, sei al primo tentativo. Corretto quello che ha trovato: `--scala`, `--quota` e `--focale` ora dichiarano quante foto scartano perché manca il dato
 - Versione 0.3.0
+- README: sezione `Agent quickstart`, un prompt da incollare in un agente AI (START-001 di agent-ready-data-tools). Provato con Claude Code 2.1.358 e Sonnet in tre casi: `afn` presente, assente, nessuno strumento. Non provati: altri agenti, aggiornamento da una versione vecchia, percorso intero dalla conferma dell'installazione alla ricerca
