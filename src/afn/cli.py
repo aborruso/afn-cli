@@ -279,7 +279,7 @@ def _avviso_coordinate(punto) -> None:
 def _cerca(args) -> None:
     filtri = _filtri(args)
     if args.json and args.formato not in (None, "json"):
-        raise ErroreUso("--json e --formato si escludono")
+        raise ErroreUso("--json equivale a --formato json: usa solo uno dei due")
     if args.uscita is not None:
         if args.conta or args.formato:
             raise ErroreUso("--uscita non si può usare con --conta o --formato")

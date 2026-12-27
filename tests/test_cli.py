@@ -60,7 +60,7 @@ def test_help_descrive_ogni_campo():
         (["cerca", "--anni", "abc"], "anno o un intervallo"),
         (["cerca", "--max", "-1"], "--max"),
         (["cerca", "--con-anteprima", "--senza-anteprima"], "non si può usare insieme"),
-        (["cerca", "--ente", "VB", "--json", "--formato", "csv"], "si escludono"),
+        (["cerca", "--ente", "VB", "--json", "--formato", "csv"], "usa solo uno dei due"),
         (["cerca", "--ente", "VB", "--conta", "--max", "3"], "si escludono"),
         (["cerca", "--ente", "VB", "--conta", "--formato", "csv"], "non vale"),
         (["cerca", "--file", "manca.gpkg"], "file non trovato"),
